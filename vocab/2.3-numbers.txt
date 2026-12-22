@@ -1,0 +1,14 @@
+# Numbers 0-10
+# Format: Hindi | English meaning
+
+शून्य | Zero (0)
+एक | One (1)
+दो | Two (2)
+तीन | Three (3)
+चार | Four (4)
+पाँच | Five (5)
+छह | Six (6)
+सात | Seven (7)
+आठ | Eight (8)
+नौ | Nine (9)
+दस | Ten (10)

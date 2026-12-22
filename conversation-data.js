@@ -1,0 +1,185 @@
+// Beginner conversation scenarios for the Hindi Flashcards app.
+// Hindi-only: no English translations inside the conversation flow.
+// Default scenario follows the textbook section the learner is currently on (2.2).
+// Each turn: bot question in Hindi, accepted answers (Hindi and/or Hinglish
+// romanization), optional open answer (anything non-empty), optional Hindi reply.
+(function (global) {
+  const scenarios = [
+    {
+      id: "2.2-greetings",
+      chapter: "2.2",
+      title: "अभिवादन और परिचय",
+      level: "शुरुआती",
+      description: "नमस्ते कहिए, अपना नाम, कहाँ से हैं, उम्र और मेजर बताइए।",
+      turns: [
+        {
+          bot: "नमस्ते! आपका नाम क्या है?",
+          open: true,
+          capture: "name",
+          expected: "मेरा नाम राहुल है।",
+          reply: "नमस्ते {name}! आपसे मिलकर ख़ुशी हुई।",
+        },
+        {
+          bot: "आप कैसे हैं?",
+          accepted: [
+            "मैं ठीक हूँ",
+            "मैं अच्छा हूँ",
+            "मैं अच्छी हूँ",
+            "मैं ठीक हूँ धन्यवाद",
+            "ठीक हूँ",
+            "अच्छा हूँ",
+            "अच्छी हूँ",
+            "सब ठीक है",
+            "मैं भी ठीक हूँ",
+            "main theek hoon",
+            "main theek hu",
+            "main thik hoon",
+            "main thik hu",
+            "theek hoon",
+            "theek hu",
+            "thik hoon",
+            "thik hu",
+            "main acha hoon",
+            "main acha hu",
+            "main achha hoon",
+            "acha hoon",
+            "acha hu",
+            "main achhi hoon",
+            "main achhi hu",
+            "achhi hoon",
+            "achhi hu",
+            "sab theek hai",
+            "sab thiik hai",
+          ],
+          expected: "मैं ठीक हूँ।",
+          reply: "बहुत अच्छा!",
+        },
+        {
+          bot: "आप कहाँ से हैं?",
+          open: true,
+          expected: "मैं मिशिगन से हूँ।",
+          reply: "अच्छा, बहुत बढ़िया!",
+        },
+        {
+          bot: "आपकी उम्र कितनी है?",
+          open: true,
+          expected: "मैं बीस साल का हूँ।",
+          reply: "ठीक है!",
+        },
+        {
+          bot: "आपका मेजर क्या है?",
+          open: true,
+          expected: "मेरा मेजर अंग्रेज़ी है।",
+          reply: "बहुत अच्छा! मेरा मेजर राजनीति शास्त्र है।",
+        },
+        {
+          bot: "आपसे मिलकर ख़ुशी हुई।",
+          accepted: [
+            "मुझे भी",
+            "मुझे भी धन्यवाद",
+            "धन्यवाद",
+            "शुक्रिया",
+            "फिर मिलेंगे",
+            "नमस्ते",
+            "mujhe bhi",
+            "mujhe bhi dhanyavaad",
+            "dhanyavaad",
+            "dhanyavad",
+            "phir milenge",
+            "namaste",
+          ],
+          expected: "मुझे भी, धन्यवाद!",
+          reply: "फिर मिलेंगे!",
+        },
+        {
+          final: true,
+          bot: "नमस्ते! 👋",
+        },
+      ],
+    },
+    {
+      id: "2.2-meeting-a-friend",
+      chapter: "2.2",
+      title: "नए मित्र से मुलाकात",
+      level: "शुरुआती",
+      description: "2.2 के शब्दों से छोटी बातचीत का अभ्यास कीजिए।",
+      turns: [
+        {
+          bot: "नमस्ते! आपका नाम क्या है?",
+          open: true,
+          capture: "name",
+          expected: "मेरा नाम पीटर है।",
+          reply: "नमस्ते {name}!",
+        },
+        {
+          bot: "आप कैसे हैं?",
+          accepted: [
+            "मैं अच्छा हूँ",
+            "मैं अच्छी हूँ",
+            "मैं ठीक हूँ",
+            "अच्छा हूँ",
+            "अच्छी हूँ",
+            "ठीक हूँ",
+            "सब ठीक है",
+            "main acha hoon",
+            "main acha hu",
+            "main achha hoon",
+            "main achhi hoon",
+            "main achhi hu",
+            "main thik hoon",
+            "main thik hu",
+            "main theek hoon",
+            "main theek hu",
+            "acha hoon",
+            "achhi hoon",
+            "theek hoon",
+            "thik hoon",
+            "sab theek hai",
+          ],
+          expected: "मैं अच्छा हूँ।",
+          reply: "मैं भी ठीक हूँ, धन्यवाद!",
+        },
+        {
+          bot: "आपकी उम्र कितनी है?",
+          open: true,
+          expected: "मैं उन्नीस साल का हूँ।",
+          reply: "अच्छा!",
+        },
+        {
+          bot: "आपका मेजर क्या है?",
+          open: true,
+          expected: "मेरा मेजर अंग्रेज़ी है।",
+          reply: "बहुत अच्छा! मेरा मेजर अर्थ शास्त्र है।",
+        },
+        {
+          bot: "आपसे मिलकर ख़ुशी हुई।",
+          accepted: [
+            "मुझे भी",
+            "मुझे भी धन्यवाद",
+            "धन्यवाद",
+            "शुक्रिया",
+            "फिर मिलेंगे",
+            "नमस्ते",
+            "mujhe bhi",
+            "dhanyavaad",
+            "dhanyavad",
+            "phir milenge",
+            "namaste",
+          ],
+          expected: "मुझे भी, नमस्ते!",
+          reply: "फिर मिलेंगे!",
+        },
+        {
+          final: true,
+          bot: "नमस्ते! 👋",
+        },
+      ],
+    },
+  ];
+
+  global.CONVERSATION_SCENARIOS = scenarios;
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = scenarios;
+  }
+})(typeof window !== "undefined" ? window : global);

@@ -1,0 +1,6 @@
+# Likes and dislikes
+# Format: Hindi | English meaning
+
+पसंद | Like
+नापसंद | Dislike
+चाहिए | Need

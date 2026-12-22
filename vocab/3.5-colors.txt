@@ -1,0 +1,13 @@
+# Names of colors
+# Format: Hindi | English meaning
+
+काला | Black
+नीला | Blue
+भूरा | Brown
+धूसर/स्लेटी | Gray
+हरा | Green
+नारंगी | Orange
+बैंगनी | Purple
+लाल | Red
+सफ़ेद | White
+पीला | Yellow

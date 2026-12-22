@@ -1,0 +1,18 @@
+# In the room
+# Format: Hindi | English meaning
+
+दरी | Rug (n.f.)
+बिस्तर | Bed (n.m.)
+कुर्सी | Chair (n.f.)
+मेज़ | Table (n.f.)
+सोफ़ा | Sofa (n.m.)
+अलमारी | Wardrobe (n.f.)
+किताब | Book (n.f.)
+पौधा | Plant (n.m.)
+तस्वीर | Picture (n.f.)
+परदा | Curtain (n.m.)
+बत्ती | Light bulb (n.f.)
+पंखा | Fan (n.m.)
+फूलदान/ गुलदस्ता | Flower vase (n.m.)
+घड़ी | Clock/watch (n.f.)
+आईना | Mirror (n.f.)

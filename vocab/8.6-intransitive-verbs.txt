@@ -1,0 +1,14 @@
+# Intransitive verbs
+# Format: Hindi | English meaning
+
+जाना | To go
+आना | To come
+बैठना | To sit
+सोना | To sleep
+टहलना | To stroll
+गिरना | To fall
+दौड़ना | To run
+टूटना | To be broken
+रोना | To cry/weep
+हँसना | To laugh
+पहुँचना | To arrive

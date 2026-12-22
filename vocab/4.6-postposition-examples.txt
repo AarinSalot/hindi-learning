@@ -1,0 +1,29 @@
+# Postposition examples
+# Format: Hindi | English meaning
+
+मेरे शहर में | In my town
+मेज़ पर | On a table
+घर पर | At home
+भारत से | From India
+ट्रेन से | By train
+कलम से | With a pen
+बचपन से | Since childhood
+लड़के को | To a boy
+आप को | To you
+घर के लिये | For house
+शहर के बारे में | About town
+आप की वजह से / के कारण | Because of you
+घर से दूर | Far from home
+घर के नज़दीक / पास | Near home
+स्कूल से / के पहले | Before school
+घर के बाहर | Outside home
+घर के अंदर | Inside the home
+स्कूल के बाद | After school
+घर के ऊपर | Above/ on/ on top of home
+छत के नीचे | Under/ beneath/ below roof
+आप की तरफ़ | Towards you
+आप के सामने | In front of you
+आप के पीछे | Behind you
+आप के आगे | Ahead of you
+आप के साथ | Together with/ with/ along with you
+स्कूल और घर के बीच | Between school and home

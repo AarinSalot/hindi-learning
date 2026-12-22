@@ -1,0 +1,18 @@
+# Around the home
+# Format: Hindi | English meaning
+
+दरवाज़ा | Door (n.m.)
+बैठक | Living room (n.f.)
+रसोई | Kitchen (n.f.)
+गलियारा | Corridor/Hallway (n.m.)
+पढ़ाई का कमरा | Study room (n.m.)
+फ़र्श | Floor (n.m.)
+सीढ़ी | Staircase (n.f.)
+सोने का कमरा | Bedroom (n.m.)
+खिड़की | Window (n.f.)
+छत | Roof (n.f.)
+छज्जा | Balcony (n.m.)
+बगीचा | Garden (n.m.)
+शौचालय | Toilet (n.m.)
+स्नानघर | Shower/Bathroom (n.m.)
+भोजन कक्ष (खाने का कमरा) | Dining room (n.m.)

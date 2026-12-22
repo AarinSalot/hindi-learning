@@ -1,0 +1,154 @@
+const assert = require("assert");
+const {
+  normalize,
+  variants,
+  transliterateHindi,
+  hinglishVariants,
+  allAcceptedAnswers,
+  shuffleNoRepeat,
+} = require("../flashcards-core.js");
+
+function has(set, value) {
+  return set.has(value);
+}
+
+console.log("Running frontend core tests...\n");
+
+// normalize
+assert.strictEqual(normalize("Hello."), "hello");
+assert.strictEqual(normalize("to Go / to Walk"), "to go  to walk");
+
+// variants
+let vs = variants("to meet / to see (v.)");
+assert.ok(has(vs, "to meet"));
+assert.ok(has(vs, "to see"));
+assert.ok(has(vs, "meet"));
+assert.ok(has(vs, "see"));
+assert.ok(!has(vs, "v"));
+
+// transliteration
+assert.strictEqual(transliterateHindi("नमस्ते"), "namaste");
+assert.strictEqual(transliterateHindi("क्या"), "kyaa");
+assert.ok(transliterateHindi("सब ठीक है").includes("sab"));
+assert.ok(transliterateHindi("सब ठीक है").includes("theek"));
+assert.ok(transliterateHindi("सब ठीक है").includes("hai"));
+assert.strictEqual(transliterateHindi("फिर"), "phir");
+assert.ok(hinglishVariants("फिर").has("phira"));
+assert.strictEqual(transliterateHindi("मिलना"), "milanaa");
+assert.ok(hinglishVariants("मिलना").has("milana"));
+assert.ok(hinglishVariants("मिलना").has("milna"));
+assert.ok(hinglishVariants("सब ठीक है").has("sab thiik hai"));
+assert.ok(hinglishVariants("चलना").has("chalna"));
+
+// Hinglish variants accept common relaxations
+vs = hinglishVariants("नमस्ते");
+assert.ok(has(vs, "namaste"));
+
+// English → Hindi should accept typed Hinglish or Devanagari
+vs = allAcceptedAnswers(["नमस्ते", "Hello"], "en-hi");
+assert.ok(has(vs, "namaste"));
+assert.ok(has(vs, normalize("नमस्ते")));
+
+// Hindi → English should accept only English meanings, not Hinglish
+vs = allAcceptedAnswers(["नमस्ते", "Hello"], "hi-en");
+assert.ok(has(vs, "hello"));
+assert.ok(!has(vs, "namaste"));
+
+vs = allAcceptedAnswers(["सब ठीक है", "All is well"], "en-hi");
+assert.ok(has(vs, normalize("सब ठीक है")));
+assert.ok(has(vs, transliterateHindi("सब ठीक है")));
+
+// Common typed Hinglish variants
+assert.ok(hinglishVariants("लड़का").has("ladkaa"));
+assert.ok(hinglishVariants("लड़का").has("ladka"));
+assert.ok(hinglishVariants("लड़का").has("larakaa"));
+assert.ok(hinglishVariants("सड़क").has("sadak"));
+assert.ok(hinglishVariants("दरवाज़ा").has("darwaza"));
+assert.ok(hinglishVariants("दरवाज़ा").has("darwaaza"));
+assert.ok(hinglishVariants("राजनीति शास्त्र").has("raajniiti shastr"));
+assert.ok(hinglishVariants("राजनीति शास्त्र").has("rajniti shastr"));
+assert.ok(hinglishVariants("कमरा").has("kamra"));
+assert.ok(hinglishVariants("कहाँ").has("kahoon"));
+assert.ok(hinglishVariants("कहाँ").has("kahan"));
+assert.ok(hinglishVariants("आपका").has("aapka"));
+assert.ok(hinglishVariants("छह").has("chhah"));
+assert.ok(hinglishVariants("छह").has("chah"));
+assert.ok(hinglishVariants("शून्य").has("shuunya"));
+assert.ok(hinglishVariants("शून्य").has("shunya"));
+
+// shuffleNoRepeat should never place identical cards next to each other
+const cards = [
+  ["a", "1"],
+  ["a", "1"],
+  ["b", "2"],
+  ["b", "2"],
+  ["c", "3"],
+];
+const shuffled = shuffleNoRepeat(cards);
+for (let i = 0; i < shuffled.length - 1; i++) {
+  assert.notDeepStrictEqual(shuffled[i], shuffled[i + 1]);
+}
+
+// End-of-session flag/review controls should exist in the browser UI
+const fs = require("fs");
+const path = require("path");
+const html = fs.readFileSync(path.join(__dirname, "..", "flashcards.html"), "utf8");
+assert.ok(html.includes("card-flag"));
+assert.ok(html.includes("Review flagged"));
+assert.ok(html.includes("Retry missed"));
+assert.ok(html.includes("Review flagged + missed"));
+
+// Conversation simulator
+const scenarios = require("../conversation-data.js");
+assert.ok(Array.isArray(scenarios) && scenarios.length > 0);
+assert.strictEqual(scenarios[0].chapter, "2.2");
+assert.ok(scenarios[0].turns.length >= 4);
+assert.ok(html.includes("conversation-data.js"));
+assert.ok(html.includes("id=\"mode-switch\""));
+assert.ok(html.includes("id=\"conversation\""));
+
+function convSet(turn) {
+  const set = new Set();
+  const add = (phrase) => {
+    if (!phrase) return;
+    const n = normalize(phrase);
+    if (n) set.add(n);
+    if (/[\u0900-\u097F]/.test(phrase)) hinglishVariants(phrase).forEach((v) => set.add(v));
+  };
+  (turn.accepted || []).forEach(add);
+  if (turn.expected) add(turn.expected);
+  return set;
+}
+
+// Conversation content is Hindi-only: no English translation fields or prompts
+for (const sc of scenarios) {
+  assert.ok(/[\u0900-\u097F]/.test(sc.title), `scenario title should be Hindi: ${sc.title}`);
+  assert.ok(/[\u0900-\u097F]/.test(sc.description), `scenario description should be Hindi: ${sc.description}`);
+  for (const t of sc.turns) {
+    assert.strictEqual(typeof t.bot, "string");
+    assert.ok(/[\u0900-\u097F]/.test(t.bot), `bot prompt should be Hindi: ${t.bot}`);
+    assert.ok(!("en" in t), "turn should not have English translations");
+    if (t.expected) assert.strictEqual(typeof t.expected, "string");
+    if (t.reply) assert.strictEqual(typeof t.reply, "string");
+    if (t.accepted) {
+      assert.ok(!t.accepted.includes("thank you"));
+      assert.ok(!t.accepted.includes("thanks"));
+    }
+  }
+}
+
+const greetings = scenarios[0];
+const howAreYou = greetings.turns.find((t) => t.bot === "आप कैसे हैं?");
+const howSet = convSet(howAreYou);
+for (const answer of ["main theek hoon", "main thik hu", "मैं ठीक हूँ", "sab theek hai"]) {
+  assert.ok(howSet.has(normalize(answer)), `expected to accept: ${answer}`);
+}
+assert.ok(!howSet.has(normalize("pizza")));
+
+const niceToMeet = greetings.turns.find((t) => t.bot === "आपसे मिलकर ख़ुशी हुई।");
+const niceSet = convSet(niceToMeet);
+for (const answer of ["mujhe bhi", "dhanyavaad", "फिर मिलेंगे"]) {
+  assert.ok(niceSet.has(normalize(answer)), `expected to accept: ${answer}`);
+}
+
+console.log("All frontend core tests passed.");

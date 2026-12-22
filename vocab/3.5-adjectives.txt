@@ -1,0 +1,22 @@
+# Adjectives of quality
+# Format: Hindi | English meaning
+
+अच्छा | Good
+बुरा | Bad
+हल्का | Light
+भारी | Heavy
+अँधेरा | Dark
+साफ़ | Clean
+गंदा | Dirty
+आसान | Easy
+कठिन | Hard
+सस्ता | Cheap
+महँगा | Expensive
+नया | New (thing)
+पुराना | Old (thing)
+सही | Right
+ग़लत | Wrong
+मज़बूत | Strong
+कमज़ोर | Weak
+बूढ़ा | Old (person)
+जवान | Young

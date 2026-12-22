@@ -1,0 +1,14 @@
+# Transitive verbs
+# Format: Hindi | English meaning
+
+खाना | To eat
+पढ़ना | To study/read
+लिखना | To write
+पूछना | To ask
+पढ़ाना | To teach
+कहना | To say
+बताना | To tell
+खोलना | To open
+तोड़ना | To break
+सोचना | To think
+देखना | To watch/see

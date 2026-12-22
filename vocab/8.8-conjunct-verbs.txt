@@ -1,0 +1,16 @@
+# Conjunct verbs
+# Format: Hindi | English meaning
+
+फ़ैसला करना | To decide
+साफ़ करना | To clean
+वापस करना | To return
+ख़त्म करना | To finish
+कम करना | To reduce
+ठीक करना | To fix up
+तैयार करना | To prepare
+शुरू करना | To start
+मरम्मत करना | To repair
+x की मदद करना | To help X
+x का इंतज़ार करना | To wait for X
+x की कोशिश करना | To try X
+x का अभ्यास करना | To practice X

@@ -1,0 +1,13 @@
+# Question words
+# Format: Hindi | English meaning
+
+क्या | What
+कौन | Who
+किसको | Whom
+किसका / किसकी / किसके | Whose
+कौन सा / सी / से | Which
+कब | When
+कहाँ | Where
+क्यों | Why
+कैसा / कैसी / कैसे | How
+कितना/ कितनी / कितने | How many/much

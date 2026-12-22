@@ -1,0 +1,13 @@
+# Descriptive words
+# Format: Hindi | English meaning
+
+अच्छा | Good
+बुरा | Bad
+लंबा | Tall/Long
+छोटा | Short/Small/Younger
+बड़ा | Big/Elder
+सुन्दर | Beautiful
+कुरूप | Ugly
+होशियार | Intelligent
+मूर्ख | Foolish
+मोटा | Fat/Big

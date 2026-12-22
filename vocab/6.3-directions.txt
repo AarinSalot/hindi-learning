@@ -1,0 +1,9 @@
+# Giving directions
+# Format: Hindi | English meaning
+
+रास्ता बताना | To tell the direction
+दाहिने मुड़ना | To turn right
+सीधा जाना | To go straight
+थोड़ी दूर पर | At a little distance
+बाएँ मुड़ना | To turn left
+थोड़ी देर में | In a little while

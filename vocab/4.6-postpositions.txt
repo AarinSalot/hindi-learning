@@ -1,0 +1,25 @@
+# Postpositions
+# Format: Hindi | English meaning
+
+में | In
+पर | On / At
+से | From / By / With / Since
+का / की / के | 's (of)
+को | To
+x के लिये | For X
+x के बारे में | About X
+x की वजह से / के कारण | Because of X
+x से दूर | Far from X
+x के नज़दीक / पास | Near X
+x से / के पहले | Before X
+x के बाहर | Outside X
+x के अंदर | Inside X
+x के बाद | After X
+x के ऊपर | Above / On top of X
+x के नीचे | Under / Beneath X
+x की तरफ़ | Towards X
+x के सामने | In front of X
+x के पीछे | Behind X
+x के आगे | Ahead of X
+x के साथ | Together with / Along with X
+x और y के बीच | Between X and Y

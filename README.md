@@ -1,0 +1,144 @@
+# Hindi Flashcards
+
+Simple Hindi ↔ English flashcard drill. No Hinglish / transliteration—just real Hindi in Devanagari and real English meanings. When typing English → Hindi answers, romanized Hinglish spellings are accepted (e.g. `namaste`, `chalna`, `sab thiik hai`).
+
+## Language principle
+
+Build and extend features **Hindi-first**. Do not include English translations or rely on English in new features—especially conversation practice—unless the feature is specifically teaching the meaning of a word or phrase.
+
+- Flashcard meanings and the Hindi → English direction are the exception: there, English is what's being taught or tested.
+- Conversation content and UI stay in Hindi: no English translation lines, English hints, or English feedback inside conversations.
+- Learners can still type **Hinglish** (romanized Hindi) as an accepted input spelling in English → Hindi and conversation practice. Hinglish is a typing convenience for Hindi, not English content.
+- Scenario titles, descriptions, prompts, replies, hints, and review summaries in conversations should be in Hindi (Devanagari).
+
+## Quick start
+
+```bash
+# Hindi -> English
+python3 flashcards.py --dir hi-en
+
+# English -> Hindi
+python3 flashcards.py --dir en-hi
+
+# Drill a specific list
+python3 flashcards.py --list greetings-p1 --dir hi-en
+
+# Or be prompted for direction
+python3 flashcards.py
+```
+
+During a drill, type your answer and press Enter.
+
+- `Enter` — submit / next
+- `s` — skip the current card
+- `o` — “I was right” (override a wrong answer)
+- `q` — quit
+
+At the end of a round you can retry any cards you missed.
+
+## Local database
+
+The CLI uses `flashcards-db.json` to remember:
+
+- how many times each card has been answered right/wrong
+- your overrides (so a typed answer you marked correct is accepted automatically next time)
+
+This means if you override a card as correct, the CLI learns your preferred spelling.
+
+## Browser with Flask backend (optional)
+
+For persistent cross-device learning in the browser, run the Flask server:
+
+```bash
+pip3 install -r requirements.txt
+python3 server.py
+```
+
+Then open http://localhost:5000/flashcards.html (use `PORT=5001` if 5000 is taken, e.g. by AirPlay on macOS).
+
+The server:
+- seeds a SQLite database from `vocab/lists.txt`
+- records attempts and overrides
+- serves the static HTML/JS files
+
+If the server is not running, the browser falls back to loading `vocab/` files directly and uses `localStorage` instead. Offline actions are queued and synced when the server comes back.
+
+For plain static hosting with no browser caching (recommended for local use), run:
+
+```bash
+python3 serve.py 8000
+```
+
+Then open http://localhost:8000/flashcards.html.
+
+At the end of a browser session, each card in the per-card list has a flag button (⚑). Flagged cards are saved in `localStorage` and you can start another round with **Review flagged**, **Retry missed**, or **Review flagged + missed**.
+
+## Conversation simulator
+
+The browser has a **Conversation** tab (switch from *Flashcards* in the header). The app asks a beginner Hindi question and you reply in Devanagari or Hinglish (e.g. `main theek hoon`, `mera naam Rahul hai`). It replies, asks follow-ups, and shows missed lines at the end—all in Hindi, with no English translations.
+
+The default scenarios cover textbook section **2.2** (matching the `greetings-p1` / `introductions-p1` lists): **अभिवादन और परिचय** and **नए मित्र से मुलाकात**. Use the scenario dropdown to switch dialogues; more chapters can be added in `conversation-data.js`.
+
+## Stats
+
+The CLI logs every attempt to `log.jsonl` so you can calculate per-card accuracy.
+Results are split by conversion type (`Hindi → English` vs `English → Hindi`).
+
+```bash
+python3 stats.py
+```
+
+You can also point to a custom log file:
+
+```bash
+python3 stats.py my-log.jsonl
+```
+
+## Vocab lists
+
+The repo includes lists from *Basic Hindi* (MSU Open Books), chapters 2.2 through 8.8
+(30 lists, ~700 cards). Pick one from the dropdown, or use “All lists” to drill
+everything together. See `vocab/lists.txt` for the full list.
+
+### Adding vocab lists
+
+Drop a plain text file into `vocab/` with one card per line:
+
+```text
+नमस्ते | Hello
+पानी | Water
+चलना | to walk / to go
+```
+
+- Left side = Hindi (Devanagari)
+- Right side = English meaning
+- `|` is the separator
+- Lines starting with `#` or blank lines are ignored
+
+Add the file name to `vocab/lists.txt` so the browser picker shows it.
+
+You can also point to a single file:
+
+```bash
+python3 flashcards.py --path vocab/food.txt --dir hi-en
+```
+
+Or choose a list by name:
+
+```bash
+python3 flashcards.py --list greetings-p1 --dir hi-en
+```
+
+## Development & testing
+
+Run the automated test suites:
+
+```bash
+# Python tests
+python3 -m unittest discover tests -v
+
+# Browser core tests
+node tests/browser.test.js
+```
+
+See [TESTING.md](TESTING.md) for the full manual pre-release checklist.

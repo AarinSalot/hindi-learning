@@ -1,0 +1,17 @@
+# Greetings and basic words
+# Format: Hindi | English meaning
+
+नमस्ते | Hello (n.)
+क्या | What (pron. & adj.)
+हाल | Condition/Situation (n.)
+क्या हाल है? | How are you? (informal)
+सब | All (adj.)
+ठीक | Okay (adj.)
+सब ठीक है | All is well
+और | And (conj.)
+तुम | You (informal) (pron.)
+मैं | I (pron.)
+भी | too (adv. & conj.)
+चलना | to walk / to go (v.)
+फिर | again (adj.)
+मिलना | to meet / to see (v.)

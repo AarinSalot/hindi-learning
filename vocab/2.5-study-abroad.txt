@@ -1,0 +1,23 @@
+# Study abroad vocabulary
+# Format: Hindi | English meaning
+
+प्रिय | Dear (adj.)
+मेज़बान | Host (adj.)
+परिवार | Family (n.m.)
+बाईस | Twenty two (adj.)
+साल | Year (n.m.)
+विश्वविद्यालय | University (n.m.)
+छात्रा | Student (female) (n.f.)
+मेरा | My (adj.)
+मेजर | Major (n.m.)
+संगीत | Music (n.m.)
+राज्य | State (n.m.)
+मगर | But (conj.)
+रहना | To live (v.i.)
+लोग | People (n.m.)
+मिलना | To meet (v.i.)
+x के लिए | For X (pp.)
+बहुत | Very (adj. & adv.)
+उत्साहित | Excited (adj.)
+आपकी | Yours (adj.)
+अतिथी | Guest (n.m.)

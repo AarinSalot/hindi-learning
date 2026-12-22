@@ -1,0 +1,22 @@
+# At the restaurant
+# Format: Hindi | English meaning
+
+आना | To come (v.i.)
+भोजनालय | Restaurant (n.m.)
+स्वागत | Welcome (n.m.)
+बैठना | To sit (v.i.)
+धन्यवाद | Thanks (n.m.)
+खिड़की | Window (n.f.)
+x के पास | Near X (pp.)
+ख़ाली | Available (adj.)
+x के बाहर | Outside of X (pp.)
+दृश्य | Scene (n.m.)
+देखना | To see (v.t.)
+पसंद करना | To like (v.t.)
+पानी | Water (n.m.)
+x के अलावा | Other than X (pp.)
+लेना | To take (v.t.)
+हरी | Green (adj.)
+सब्ज़ी | Vegetable (n.f.)
+स्वादिष्ट | Delicious (adj.)
+x के लिए | For X (pp.)

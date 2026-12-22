@@ -1,0 +1,8 @@
+# Study abroad vocabulary
+# Format: Hindi | English meaning
+
+मेज़बान | Host (n.m.)
+चिट्ठी | Letter (n.f.)
+दोनों | Both (adj.)
+सरकारी | Governmental (adj.)
+शहर | Town (n.m.)
