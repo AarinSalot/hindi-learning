@@ -153,7 +153,7 @@ for (const answer of ["main theek hoon", "main thik hu", "मैं ठीक �
 }
 assert.ok(!howSet.has(normalize("pizza")));
 
-const niceToMeet = greetings.turns.find((t) => t.bot === "आपसे मिलकर ख़ुशी हुई।");
+const niceToMeet = greetings.turns.find((t) => t.bot === "आप से मिलकर ख़ुशी हुई।");
 const niceSet = convSet(niceToMeet);
 for (const answer of ["mujhe bhi", "dhanyavaad", "फिर मिलेंगे"]) {
   assert.ok(niceSet.has(normalize(answer)), `expected to accept: ${answer}`);
@@ -167,5 +167,12 @@ for (const answer of ["mera major angrezi hai", "मेरा मेजर र�
 }
 const friendlyTurn = scenarios.find((s) => s.id === "2.2-friendly-chat").turns.find((t) => t.bot === "नमस्ते! क्या हाल है?");
 assert.ok(convSet(friendlyTurn).has(normalize("sab theek hai")));
+
+// Second-to-last scenario: learner writes "आप से मिलकर ख़ुशी हुई"
+const byeTurn = scenarios.find((s) => s.id === "2.2-first-day-class").turns.find((t) => t.bot === "अब मैं चलती हूँ।");
+const byeSet = convSet(byeTurn);
+for (const answer of ["आप से मिलकर ख़ुशी हुई", "आपसे मिलकर खुशी हुई", "aap se milkar khushi hui"]) {
+  assert.ok(byeSet.has(normalize(answer)), `expected to accept: ${answer}`);
+}
 
 console.log("All frontend core tests passed.");
