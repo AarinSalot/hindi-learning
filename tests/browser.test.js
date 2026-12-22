@@ -103,6 +103,8 @@ const scenarios = require("../conversation-data.js");
 assert.ok(Array.isArray(scenarios) && scenarios.length > 0);
 assert.strictEqual(scenarios[0].chapter, "2.2");
 assert.ok(scenarios[0].turns.length >= 4);
+assert.ok(scenarios.length >= 5, "expected several 2.2 conversation variations");
+for (const sc of scenarios) assert.strictEqual(sc.chapter, "2.2");
 assert.ok(html.includes("conversation-data.js"));
 assert.ok(html.includes("id=\"mode-switch\""));
 assert.ok(html.includes("id=\"conversation\""));
@@ -156,5 +158,14 @@ const niceSet = convSet(niceToMeet);
 for (const answer of ["mujhe bhi", "dhanyavaad", "फिर मिलेंगे"]) {
   assert.ok(niceSet.has(normalize(answer)), `expected to accept: ${answer}`);
 }
+
+// New 2.2 variations should accept typical learner answers
+const majorTurn = scenarios.find((s) => s.id === "2.2-first-day-class").turns.find((t) => t.bot === "आपका मेजर क्या है?");
+const majorSet = convSet(majorTurn);
+for (const answer of ["mera major angrezi hai", "मेरा मेजर राजनीति शास्त्र है", "अर्थ शास्त्र"]) {
+  assert.ok(majorSet.has(normalize(answer)), `expected major answer: ${answer}`);
+}
+const friendlyTurn = scenarios.find((s) => s.id === "2.2-friendly-chat").turns.find((t) => t.bot === "नमस्ते! क्या हाल है?");
+assert.ok(convSet(friendlyTurn).has(normalize("sab theek hai")));
 
 console.log("All frontend core tests passed.");
