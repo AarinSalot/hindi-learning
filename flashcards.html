@@ -476,10 +476,10 @@
     </div>
   </div>
 
-  <script src="flashcards-core.js?v=12"></script>
-  <script src="flashcards-db.js?v=12"></script>
-  <script src="flashcards-api.js?v=12"></script>
-  <script src="conversation-data.js?v=12"></script>
+  <script src="flashcards-core.js?v=13"></script>
+  <script src="flashcards-db.js?v=13"></script>
+  <script src="flashcards-api.js?v=13"></script>
+  <script src="conversation-data.js?v=13"></script>
   <script>
     const VOCAB_DIR = "vocab/";
     const SLOW_THRESHOLD_MS = 3000;
@@ -522,6 +522,60 @@
       return uniqueCards(stats.map(s => [s.hindi, s.english]));
     }
 
+    const APP_STATE_KEY = "hindi-flashcards-state-v1";
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(APP_STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") return parsed;
+        }
+      } catch {}
+      return null;
+    }
+
+    function saveAppState() {
+      const snapshot = {
+        mode: state.mode,
+        direction: state.direction,
+        selectedList: state.selectedList,
+        selectedScenario: state.selectedScenario,
+        lastFlashView: state.lastFlashView,
+        flash: null,
+        conv: null
+      };
+      if (state.deck.length) {
+        snapshot.flash = {
+          list: state.selectedList,
+          deck: state.deck,
+          index: state.index,
+          correct: state.correct,
+          wrong: state.wrong,
+          slowCards: state.slowCards,
+          stats: state.stats
+        };
+      }
+      if (state.conv.scenario) {
+        snapshot.conv = {
+          scenarioId: state.conv.scenario.id,
+          turnIndex: state.conv.turnIndex,
+          correct: state.conv.correct,
+          answered: state.conv.answered,
+          missed: state.conv.missed,
+          transcript: state.conv.transcript,
+          vars: state.conv.vars,
+          done: state.conv.done,
+          chat: state.conv.chat,
+          aiFeedback: state.conv.aiFeedback,
+          aiError: state.conv.aiError
+        };
+      }
+      try {
+        localStorage.setItem(APP_STATE_KEY, JSON.stringify(snapshot));
+      } catch {}
+    }
+
     const state = {
       allCards: [],
       deck: [],
@@ -551,9 +605,14 @@
         transcript: [],
         vars: {},
         wrongAttempts: 0,
-        done: false
+        done: false,
+        chat: [],
+        aiFeedback: null,
+        aiError: null
       }
     };
+
+    let pendingRestore = null;
 
     const el = {
       loading: document.getElementById("loading"),
@@ -646,11 +705,21 @@
 
     el.listSelect.addEventListener("change", e => {
       state.selectedList = e.target.value;
+      state.deck = [];
+      state.index = 0;
+      state.wrong = [];
+      state.slowCards = [];
+      state.correct = 0;
+      state.stats = [];
+      saveAppState();
       loadCards();
     });
 
     async function loadCards() {
       state.availableLists = await flashcardsAPI.loadLists();
+      if (state.selectedList && !state.availableLists.includes(state.selectedList)) {
+        state.selectedList = "";
+      }
       populateListSelect();
 
       const listName = state.selectedList ? state.selectedList.replace(/\.txt$/, "") : "";
@@ -660,7 +729,13 @@
         el.loading.textContent = "No vocab lists found. Add .txt files and list them in vocab/lists.txt.";
         return;
       }
-      startSession();
+      if (pendingRestore) {
+        const saved = pendingRestore;
+        pendingRestore = null;
+        restoreAfterLoad(saved);
+      } else {
+        startSession();
+      }
     }
 
     function populateListSelect() {
@@ -706,6 +781,8 @@
 
       state.activeMs = 0;
       state.activeTimer = performance.now();
+      state.lastFlashView = "quiz";
+      saveAppState();
     }
 
     function setControls(mode) {
@@ -815,6 +892,8 @@
       state.sessionCards = cardsFromStats(state.stats);
       el.stats.innerHTML = computeStatsHTML(state.stats);
       renderDoneActions();
+      state.lastFlashView = "done";
+      saveAppState();
     }
 
     function renderDoneActions() {
@@ -1004,7 +1083,7 @@
       el.chat.scrollTop = el.chat.scrollHeight;
     }
 
-    function appendBotMessage(text) {
+    function renderBotBubble(text) {
       const bubble = document.createElement("div");
       bubble.className = "msg bot";
       const hi = document.createElement("div");
@@ -1015,12 +1094,26 @@
       scrollChat();
     }
 
-    function appendUserMessage(text, skipped) {
+    function renderUserBubble(text, skipped) {
       const bubble = document.createElement("div");
       bubble.className = "msg user" + (skipped ? " skipped" : "");
       bubble.textContent = text;
       el.chat.appendChild(bubble);
       scrollChat();
+    }
+
+    function appendBotMessage(text) {
+      if (state.conv.chat) state.conv.chat.push({ role: "bot", text });
+      renderBotBubble(text);
+      saveAppState();
+    }
+
+    function appendUserMessage(text, skipped) {
+      if (state.conv.chat) {
+        state.conv.chat.push({ role: "user", text, skipped: !!skipped });
+      }
+      renderUserBubble(text, skipped);
+      saveAppState();
     }
 
     function startConversation(scenarioId) {
@@ -1046,7 +1139,10 @@
         transcript: [],
         vars: {},
         wrongAttempts: 0,
-        done: false
+        done: false,
+        chat: [],
+        aiFeedback: null,
+        aiError: null
       };
       el.chat.innerHTML = "";
       el.convAi.innerHTML = "";
@@ -1062,6 +1158,7 @@
       el.convTitle.textContent = sc.title;
       el.convDesc.textContent = sc.description || "";
       presentConversationTurn();
+      saveAppState();
     }
 
     function currentConversationTurn() {
@@ -1201,8 +1298,7 @@
       presentConversationTurn();
     }
 
-    function finishConversation() {
-      state.conv.done = true;
+    function renderConversationDone() {
       const sc = state.conv.scenario;
       if (!sc) return;
       const total = sc.turns.filter(t => !t.final).length;
@@ -1243,7 +1339,6 @@
       el.convFeedback.className = "feedback";
       el.convInput.disabled = true;
       el.convDone.classList.remove("hidden");
-      requestAiFeedback(state.conv);
 
       el.convDoneActions.innerHTML = "";
       const againBtn = document.createElement("button");
@@ -1265,6 +1360,92 @@
           el.convDoneActions.appendChild(nextBtn);
         }
       }
+
+      if (state.conv.aiFeedback) {
+        renderAiFeedback(state.conv, state.conv.aiFeedback);
+      } else if (state.conv.aiError) {
+        renderAiError(state.conv, state.conv.aiError);
+      }
+    }
+
+    function finishConversation() {
+      if (!state.conv.scenario) return;
+      state.conv.done = true;
+      renderConversationDone();
+      saveAppState();
+      if (!state.conv.aiFeedback && !state.conv.aiError) {
+        requestAiFeedback(state.conv);
+      }
+    }
+
+    function restoreConversation(savedConv) {
+      if (!savedConv || typeof savedConv !== "object") return false;
+      const sc = state.scenarios.find(s => s.id === savedConv.scenarioId);
+      if (!sc) return false;
+      state.selectedScenario = sc.id;
+      if (el.scenarioSelect.querySelector(`option[value="${sc.id}"]`)) {
+        el.scenarioSelect.value = sc.id;
+      }
+      state.conv = {
+        scenario: sc,
+        turnIndex: Math.max(0, Math.min(Number(savedConv.turnIndex) || 0, sc.turns.length)),
+        correct: Number(savedConv.correct) || 0,
+        answered: Number(savedConv.answered) || 0,
+        missed: Array.isArray(savedConv.missed) ? savedConv.missed : [],
+        transcript: Array.isArray(savedConv.transcript) ? savedConv.transcript : [],
+        vars: savedConv.vars && typeof savedConv.vars === "object" ? savedConv.vars : {},
+        wrongAttempts: 0,
+        done: !!savedConv.done,
+        chat: Array.isArray(savedConv.chat) ? savedConv.chat : [],
+        aiFeedback: savedConv.aiFeedback || null,
+        aiError: savedConv.aiError || null
+      };
+      el.chat.innerHTML = "";
+      el.convAi.innerHTML = "";
+      for (const entry of state.conv.chat) {
+        if (!entry || typeof entry !== "object") continue;
+        if (entry.role === "user") renderUserBubble(entry.text || "", !!entry.skipped);
+        else renderBotBubble(entry.text || "");
+      }
+      el.convChapter.textContent = sc.chapter;
+      el.convTitle.textContent = sc.title;
+      el.convDesc.textContent = sc.description || "";
+      el.convHint.classList.add("hidden");
+      el.convFeedback.textContent = "";
+      el.convFeedback.className = "feedback";
+      el.convOverride.classList.add("hidden");
+
+      if (state.conv.done) {
+        renderConversationDone();
+        if (!state.conv.aiFeedback && !state.conv.aiError) requestAiFeedback(state.conv);
+        return true;
+      }
+
+      const turn = currentConversationTurn();
+      if (!turn) {
+        finishConversation();
+        return true;
+      }
+      if (turn.final) {
+        appendBotMessage(turn.bot);
+        finishConversation();
+        return true;
+      }
+      if (!state.conv.chat.length) {
+        presentConversationTurn();
+        return true;
+      }
+
+      el.convDone.classList.add("hidden");
+      el.convForm.classList.remove("hidden");
+      el.convControls.classList.remove("hidden");
+      el.convCheck.classList.remove("hidden");
+      el.convSkip.classList.remove("hidden");
+      el.convInput.disabled = false;
+      el.convInput.value = "";
+      updateConvHint(turn);
+      updateConversationScore();
+      return true;
     }
 
     function renderAiError(convState, message) {
@@ -1386,12 +1567,72 @@
             } else if (code === "empty_transcript") {
               msg = "सुझाव के लिए कोई जवाब नहीं मिला।";
             }
+            convState.aiFeedback = null;
+            convState.aiError = msg;
             renderAiError(convState, msg);
+            if (state.conv === convState) saveAppState();
             return;
           }
-          renderAiFeedback(convState, data.feedback || {});
+          const feedback = data.feedback || {};
+          convState.aiFeedback = feedback;
+          convState.aiError = null;
+          renderAiFeedback(convState, feedback);
+          if (state.conv === convState) saveAppState();
         })
-        .catch(() => renderAiError(convState, "AI सुझाव अभी उपलब्ध नहीं हैं।"));
+        .catch(() => {
+          const msg = "AI सुझाव अभी उपलब्ध नहीं हैं।";
+          convState.aiFeedback = null;
+          convState.aiError = msg;
+          renderAiError(convState, msg);
+          if (state.conv === convState) saveAppState();
+        });
+    }
+
+    function updateModeChrome() {
+      const isConv = state.mode === "conversation";
+      el.modeSwitch.querySelectorAll("button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === state.mode);
+      });
+      el.listSelect.classList.toggle("hidden", isConv);
+      el.dirSwitch.classList.toggle("hidden", isConv);
+      el.scenarioSelect.classList.toggle("hidden", !isConv);
+    }
+
+    function restoreAfterLoad(saved) {
+      const f = saved && saved.flash;
+      if (f && Array.isArray(f.deck) && f.deck.length && f.list === state.selectedList) {
+        state.deck = f.deck;
+        state.index = Math.max(0, Math.min(Number(f.index) || 0, state.deck.length));
+        state.correct = Number(f.correct) || 0;
+        state.wrong = Array.isArray(f.wrong) ? f.wrong : [];
+        state.slowCards = Array.isArray(f.slowCards) ? f.slowCards : [];
+        state.stats = Array.isArray(f.stats) ? f.stats : [];
+      }
+      updateModeChrome();
+      if (state.mode === "conversation") {
+        el.loading.classList.add("hidden");
+        el.quiz.classList.add("hidden");
+        el.done.classList.add("hidden");
+        el.conversation.classList.remove("hidden");
+        const restored = saved && saved.conv ? restoreConversation(saved.conv) : false;
+        if (!restored) startConversation(state.selectedScenario);
+      } else {
+        el.conversation.classList.add("hidden");
+        el.loading.classList.add("hidden");
+        if (state.deck.length) {
+          if (state.index >= state.deck.length) {
+            el.quiz.classList.add("hidden");
+            showDone();
+          } else {
+            el.done.classList.add("hidden");
+            el.quiz.classList.remove("hidden");
+            updateCard();
+          }
+        } else {
+          startSession();
+        }
+      }
+      saveAppState();
     }
 
     function setMode(mode) {
@@ -1400,13 +1641,8 @@
         state.lastFlashView = !el.done.classList.contains("hidden") ? "done" : "quiz";
       }
       state.mode = mode;
-      el.modeSwitch.querySelectorAll("button").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.mode === mode);
-      });
+      updateModeChrome();
       const isConv = mode === "conversation";
-      el.listSelect.classList.toggle("hidden", isConv);
-      el.dirSwitch.classList.toggle("hidden", isConv);
-      el.scenarioSelect.classList.toggle("hidden", !isConv);
 
       if (isConv) {
         pauseActiveTimer();
@@ -1436,6 +1672,7 @@
           loadCards();
         }
       }
+      saveAppState();
     }
 
     el.stats.addEventListener("click", e => {
@@ -1510,8 +1747,23 @@
       }
     });
 
-    populateScenarioSelect();
-    flashcardsAPI.init().then(loadCards);
+    function bootApp() {
+      const saved = loadSavedState();
+      if (saved) {
+        setDirection(saved.direction === "en-hi" ? "en-hi" : "hi-en");
+        state.selectedList = typeof saved.selectedList === "string" ? saved.selectedList : "";
+        state.selectedScenario =
+          typeof saved.selectedScenario === "string" ? saved.selectedScenario : "";
+        state.mode = saved.mode === "conversation" ? "conversation" : "flashcards";
+        state.lastFlashView = saved.lastFlashView === "done" ? "done" : "quiz";
+        pendingRestore = saved;
+      }
+      populateScenarioSelect();
+      if (pendingRestore) updateModeChrome();
+      flashcardsAPI.init().then(loadCards);
+    }
+
+    bootApp();
   </script>
 </body>
 </html>

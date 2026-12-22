@@ -109,6 +109,9 @@ assert.ok(html.includes("id=\"conversation\""));
 assert.ok(html.includes("id=\"conv-ai\""));
 assert.ok(html.includes("/api/conversation-feedback"));
 assert.ok(html.includes("AI सुझाव"));
+assert.ok(html.includes("hindi-flashcards-state-v1"));
+assert.ok(html.includes("restoreConversation"));
+assert.ok(html.includes("restoreAfterLoad"));
 
 function convSet(turn) {
   const set = new Set();

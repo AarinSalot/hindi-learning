@@ -88,7 +88,11 @@ When a conversation finishes, the app sends the transcript to a local server end
 - Example: `OPENROUTER_API_KEY=sk-or-... python3 serve.py 8000` (or export it in your shell before starting the server).
 - If the key is missing or OpenRouter fails, the end screen shows a Hindi error with a retry button.
 
-How grading works: `ai_feedback.py` builds a Hindi-only teacher prompt including each question, the suggested answer, and the learner's answer (including skipped lines). Open-ended answers are evaluated for appropriateness and Hindi quality instead of automatically counting as correct; the end screen shows completion (answered/total) locally and the AI score/suggestions below it.
+How grading works: `ai_feedback.py` builds a Hindi-only teacher prompt including each question, the suggested answer, and the learner's answer (including skipped lines). It also loads the **learned vocabulary context** for the scenario's textbook chapter (all vocab lists up to that chapter—e.g. for 2.2: `greetings-p1` and `introductions-p1`) and tells the model to base corrections and suggestions only on those learned words/patterns. Open-ended answers are evaluated for appropriateness and Hindi quality instead of automatically counting as correct; the end screen shows completion (answered/total) locally and the AI score/suggestions below it.
+
+### State persistence
+
+The app saves your last state in `localStorage` (`hindi-flashcards-state-v1`): current mode (Flashcards/Conversation), direction, selected vocab list, selected conversation scenario, active flashcard session (deck, index, score, missed cards, stats), and active conversation (chat transcript, answers, missed lines, AI feedback). Refreshing the page restores where you left off; card flags are stored separately in `hindi-flashcards-flags`.
 
 ## Stats
 

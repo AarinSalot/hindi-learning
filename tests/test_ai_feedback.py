@@ -42,6 +42,28 @@ class TestAiFeedback(unittest.TestCase):
         self.assertIn("(छोड़ दिया)", user)
         self.assertIn("2.2", user)
 
+    def test_learned_vocab_context_up_to_chapter(self):
+        vocab_22 = ai_feedback.load_learned_vocab("2.2")
+        self.assertIn("greetings-p1", vocab_22)
+        self.assertIn("introductions-p1", vocab_22)
+        self.assertIn("नमस्ते", vocab_22)
+        self.assertNotIn("3.2-family", vocab_22)
+        self.assertNotIn("2.3-numbers", vocab_22)
+
+        vocab_32 = ai_feedback.load_learned_vocab("3.2")
+        self.assertIn("3.2-family", vocab_32)
+        self.assertIn("2.3-numbers", vocab_32)
+
+    def test_build_messages_includes_learned_vocab(self):
+        vocab = ai_feedback.load_learned_vocab("2.2")
+        messages = ai_feedback.build_messages(
+            [{"question": "नमस्ते?", "expected": "नमस्ते", "answer": "नमस्ते"}],
+            {"chapter": "2.2", "title": "अभिवादन"},
+            vocab=vocab,
+        )
+        self.assertIn("अब तक सीखे", messages[1]["content"])
+        self.assertIn("नमस्ते = Hello", messages[1]["content"])
+
     def test_parse_feedback_json_with_code_fence(self):
         content = """```json
         {
@@ -112,8 +134,11 @@ class TestAiFeedback(unittest.TestCase):
             self.assertEqual(feedback["summary"], "बहुत अच्छा।")
             self.assertEqual(urlopen.call_count, 1)
             request = urlopen.call_args[0][0]
-            self.assertIn("deepseek/deepseek-v4.1-flash-1214", request.data.decode("utf-8"))
-            self.assertNotIn("test-key", request.data.decode("utf-8"))
+            sent = request.data.decode("utf-8")
+            self.assertIn("deepseek/deepseek-v4.1-flash-1214", sent)
+            self.assertIn("अब तक सीखे", sent)
+            self.assertIn("नमस्ते = Hello", sent)
+            self.assertNotIn("test-key", sent)
 
 
 if __name__ == "__main__":

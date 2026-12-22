@@ -95,6 +95,8 @@ pkill -f "PORT=5001 python3 server.py"
 - [ ] Flagging cards on the end screen enables Review flagged / Review flagged + missed buttons.
 - [ ] Conversation tab defaults to 2.2, accepts Hindi or Hinglish replies, and shows missed lines at the end.
 - [ ] Finishing a conversation shows AI सुझाव (score + Hindi suggestions) from OpenRouter using the server's OPENROUTER_API_KEY.
+- [ ] AI grading receives learned vocab context up to the scenario chapter (2.2 lists for 2.2 scenarios).
+- [ ] Refreshing restores mode, direction, selected list, flashcard progress, and active conversation state/AI suggestions.
 - [ ] Hard-refresh the browser (Cmd+Shift+R / Ctrl+F5) does not break loading.
 
 ### Stats (`stats.py`)
