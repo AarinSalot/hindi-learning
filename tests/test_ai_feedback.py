@@ -50,6 +50,10 @@ class TestAiFeedback(unittest.TestCase):
         self.assertNotIn("3.2-family", vocab_22)
         self.assertNotIn("2.3-numbers", vocab_22)
 
+        vocab_24 = ai_feedback.load_learned_vocab("2.4")
+        self.assertIn("2.3-numbers", vocab_24)
+        self.assertNotIn("2.5-study-abroad", vocab_24)
+
         vocab_32 = ai_feedback.load_learned_vocab("3.2")
         self.assertIn("3.2-family", vocab_32)
         self.assertIn("2.3-numbers", vocab_32)

@@ -103,8 +103,25 @@ const scenarios = require("../conversation-data.js");
 assert.ok(Array.isArray(scenarios) && scenarios.length > 0);
 assert.strictEqual(scenarios[0].chapter, "2.2");
 assert.ok(scenarios[0].turns.length >= 4);
-assert.ok(scenarios.length >= 5, "expected several 2.2 conversation variations");
-for (const sc of scenarios) assert.strictEqual(sc.chapter, "2.2");
+assert.ok(scenarios.length >= 8, "expected 2.2 and 2.4 conversation scenarios");
+for (const sc of scenarios) assert.ok(["2.2", "2.4"].includes(sc.chapter), `unexpected chapter: ${sc.chapter}`);
+
+// 2.4 formal scenarios: formal register only (no तुम/तू forms) — verified by LLM
+const formalScenarios = scenarios.filter((sc) => sc.chapter === "2.4");
+assert.ok(formalScenarios.length >= 3, "expected at least 3 formal 2.4 scenarios");
+const informalPattern = /तुम|तू|तेरा|तेरी|तुम्हारा|तुम्हारी|तुम्हें|तुझे/;
+for (const sc of formalScenarios) {
+  let formalMarkers = 0;
+  for (const t of sc.turns) {
+    for (const text of [t.bot, t.expected, t.reply, ...(t.accepted || [])]) {
+      if (typeof text !== "string") continue;
+      if (!/[\u0900-\u097F]/.test(text)) continue;
+      assert.ok(!informalPattern.test(text), `informal pronoun in formal scenario ${sc.id}: ${text}`);
+      if (/आप|जी|धन्यवाद|फिर मिलेंगे|नमस्ते/.test(text)) formalMarkers++;
+    }
+  }
+  assert.ok(formalMarkers > 0, `formal markers missing in ${sc.id}`);
+}
 assert.ok(html.includes("conversation-data.js"));
 assert.ok(html.includes("id=\"mode-switch\""));
 assert.ok(html.includes("id=\"conversation\""));

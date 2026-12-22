@@ -77,7 +77,7 @@ At the end of a browser session, each card in the per-card list has a flag butto
 
 The browser has a **Conversation** tab (switch from *Flashcards* in the header). The app asks a beginner Hindi question and you reply in Devanagari or Hinglish (e.g. `main theek hoon`, `mera naam Rahul hai`). It replies, asks follow-ups, and shows missed lines at the end—all in Hindi, with no English translations.
 
-The scenarios cover textbook section **2.2** (matching the `greetings-p1` / `introductions-p1` lists): **अभिवादन और परिचय**, **नए मित्र से मुलाकात**, **दोस्त से बातचीत**, **कक्षा में पहला दिन**, and **यह लड़का कौन है?**. Use the scenario dropdown to switch dialogues; more chapters can be added in `conversation-data.js`.
+The scenarios cover textbook section **2.2** (matching the `greetings-p1` / `introductions-p1` lists): **अभिवादन और परिचय**, **नए मित्र से मुलाकात**, **दोस्त से बातचीत**, **कक्षा में पहला दिन**, and **यह लड़का कौन है?** — plus three formal **2.4** conversations based on the textbook’s Formal Conversations page: **अध्यापक जी से बातचीत**, **औपचारिक परिचय**, and **औपचारिक विदाई**. All 2.4 lines use formal आप/जी/धन्यवाद forms (validated with the LLM). Use the scenario dropdown to switch dialogues; more chapters can be added in `conversation-data.js`.
 
 ### AI suggestions at the end
 
