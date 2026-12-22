@@ -21,6 +21,8 @@ from pathlib import Path
 
 from flask import Flask, g, jsonify, request, send_from_directory
 
+from ai_feedback import FeedbackError, grade_conversation
+
 APP_DIR = Path(__file__).parent.resolve()
 VOCAB_DIR = APP_DIR / "vocab"
 DATABASE = APP_DIR / "flashcards.sqlite"
@@ -120,6 +122,30 @@ def static_files(path):
 @app.route("/api/health")
 def health():
     return jsonify({"ok": True})
+
+
+@app.route("/api/conversation-feedback", methods=["POST"])
+def conversation_feedback():
+    data = request.get_json(force=True, silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"ok": False, "error": "invalid_request"}), 400
+    try:
+        feedback = grade_conversation(
+            data.get("transcript"),
+            data.get("scenario"),
+            api_key=data.get("apiKey"),
+        )
+    except FeedbackError as exc:
+        if exc.code in ("invalid_request", "empty_transcript"):
+            status = 400
+        elif exc.code == "missing_api_key":
+            status = 500
+        else:
+            status = 502
+        return jsonify({"ok": False, "error": exc.code}), status
+    except Exception:
+        return jsonify({"ok": False, "error": "server_error"}), 500
+    return jsonify({"ok": True, "feedback": feedback})
 
 
 @app.route("/api/lists")

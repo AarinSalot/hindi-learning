@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 """Static file server for the flashcards app with no-cache headers.
 
+Also exposes POST /api/conversation-feedback so the browser never sees the
+OpenRouter API key. Set OPENROUTER_API_KEY in the environment (or let the
+browser send a key for local-only use).
+
 Usage:
     python3 serve.py [port]     # default 8000
 """
+import json
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+from ai_feedback import FeedbackError, grade_conversation
 
 
 class NoCacheHandler(SimpleHTTPRequestHandler):
@@ -14,6 +21,52 @@ class NoCacheHandler(SimpleHTTPRequestHandler):
         self.send_header("Pragma", "no-cache")
         self.send_header("Expires", "0")
         super().end_headers()
+
+    def send_json(self, status, payload):
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        path = self.path.split("?", 1)[0]
+        if path != "/api/conversation-feedback":
+            self.send_json(404, {"ok": False, "error": "not_found"})
+            return
+
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length <= 0 or length > 200_000:
+                raise ValueError("bad length")
+            payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            if not isinstance(payload, dict):
+                raise ValueError("bad payload")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "invalid_request"})
+            return
+
+        try:
+            feedback = grade_conversation(
+                payload.get("transcript"),
+                payload.get("scenario"),
+                api_key=payload.get("apiKey"),
+            )
+        except FeedbackError as exc:
+            if exc.code in ("invalid_request", "empty_transcript"):
+                status = 400
+            elif exc.code == "missing_api_key":
+                status = 500
+            else:
+                status = 502
+            self.send_json(status, {"ok": False, "error": exc.code})
+            return
+        except Exception:
+            self.send_json(500, {"ok": False, "error": "server_error"})
+            return
+
+        self.send_json(200, {"ok": True, "feedback": feedback})
 
 
 def main():

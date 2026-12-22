@@ -9,10 +9,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import server
+from ai_feedback import FeedbackError
 
 
 class TestServer(unittest.TestCase):
@@ -68,6 +70,29 @@ class TestServer(unittest.TestCase):
             },
         )
         self.assertEqual(res.status_code, 200)
+
+    def test_conversation_feedback(self):
+        fake = {"score": 80, "summary": "अच्छा!", "suggestions": []}
+        with mock.patch.object(server, "grade_conversation", return_value=fake):
+            res = self.client.post(
+                "/api/conversation-feedback",
+                json={"scenario": {"chapter": "2.2"}, "transcript": [{"question": "नमस्ते?", "answer": "नमस्ते"}]},
+            )
+        self.assertEqual(res.status_code, 200)
+        body = res.get_json()
+        self.assertTrue(body["ok"])
+        self.assertEqual(body["feedback"]["score"], 80)
+
+    def test_conversation_feedback_missing_key(self):
+        with mock.patch.object(
+            server, "grade_conversation", side_effect=FeedbackError("missing_api_key")
+        ):
+            res = self.client.post(
+                "/api/conversation-feedback",
+                json={"transcript": [{"question": "नमस्ते?", "answer": "नमस्ते"}]},
+            )
+        self.assertEqual(res.status_code, 500)
+        self.assertEqual(res.get_json()["error"], "missing_api_key")
 
 
 if __name__ == "__main__":

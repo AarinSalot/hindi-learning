@@ -94,6 +94,7 @@ pkill -f "PORT=5001 python3 server.py"
 - [ ] End-of-session screen shows score, per-direction bars, per-card breakdown, and a retry button.
 - [ ] Flagging cards on the end screen enables Review flagged / Review flagged + missed buttons.
 - [ ] Conversation tab defaults to 2.2, accepts Hindi or Hinglish replies, and shows missed lines at the end.
+- [ ] Finishing a conversation shows AI सुझाव (score + Hindi suggestions) from OpenRouter using the server's OPENROUTER_API_KEY.
 - [ ] Hard-refresh the browser (Cmd+Shift+R / Ctrl+F5) does not break loading.
 
 ### Stats (`stats.py`)

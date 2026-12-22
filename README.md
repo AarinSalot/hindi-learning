@@ -79,6 +79,17 @@ The browser has a **Conversation** tab (switch from *Flashcards* in the header).
 
 The default scenarios cover textbook section **2.2** (matching the `greetings-p1` / `introductions-p1` lists): **अभिवादन और परिचय** and **नए मित्र से मुलाकात**. Use the scenario dropdown to switch dialogues; more chapters can be added in `conversation-data.js`.
 
+### AI suggestions at the end
+
+When a conversation finishes, the app sends the transcript to a local server endpoint (`/api/conversation-feedback`), which calls OpenRouter for grading and returns Hindi-only feedback: a score, a short summary, and specific line-by-line corrections. The API key stays on the server and is never exposed to the browser.
+
+- Key: `OPENROUTER_API_KEY` environment variable (required server-side; read by both `serve.py` and `server.py`).
+- Model: `deepseek/deepseek-v4.1-flash-1214` by default; override with `OPENROUTER_MODEL`.
+- Example: `OPENROUTER_API_KEY=sk-or-... python3 serve.py 8000` (or export it in your shell before starting the server).
+- If the key is missing or OpenRouter fails, the end screen shows a Hindi error with a retry button.
+
+How grading works: `ai_feedback.py` builds a Hindi-only teacher prompt including each question, the suggested answer, and the learner's answer (including skipped lines). Open-ended answers are evaluated for appropriateness and Hindi quality instead of automatically counting as correct; the end screen shows completion (answered/total) locally and the AI score/suggestions below it.
+
 ## Stats
 
 The CLI logs every attempt to `log.jsonl` so you can calculate per-card accuracy.

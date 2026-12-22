@@ -349,6 +349,39 @@
     }
     .conv-missed .q { color: var(--muted); font-size: 0.78rem; margin-bottom: 0.2rem; }
     .conv-missed .a { font-family: "Noto Sans Devanagari", "Inter", sans-serif; font-weight: 600; }
+    .conv-ai { text-align: left; margin-top: 1.25rem; }
+    .ai-score { font-size: 1.05rem; font-weight: 700; color: var(--accent); margin-bottom: 0.35rem; }
+    .ai-summary { font-size: 0.9rem; line-height: 1.55; margin-bottom: 0.6rem; }
+    .ai-suggestion {
+      background: #334155;
+      border-radius: 10px;
+      padding: 0.7rem 0.9rem;
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+    .ai-suggestion .q { color: var(--muted); font-size: 0.78rem; }
+    .ai-suggestion .your { color: #fca5a5; }
+    .ai-suggestion .better {
+      color: var(--correct);
+      font-family: "Noto Sans Devanagari", "Inter", sans-serif;
+      font-weight: 600;
+    }
+    .ai-suggestion .why { color: var(--muted); font-size: 0.8rem; margin-top: 0.2rem; }
+    .ai-loading { color: var(--muted); font-size: 0.85rem; }
+    .ai-retry {
+      margin-top: 0.5rem;
+      background: #334155;
+      border: 1px solid #475569;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.4rem 0.7rem;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ai-retry:hover { border-color: var(--accent); }
   </style>
 </head>
 <body>
@@ -437,15 +470,16 @@
         <h2>बातचीत पूरी हुई</h2>
         <div class="big-score" id="conv-final-score"></div>
         <div id="conv-summary" class="conv-summary"></div>
+        <div id="conv-ai" class="conv-ai"></div>
         <div class="done-actions" id="conv-done-actions"></div>
       </div>
     </div>
   </div>
 
-  <script src="flashcards-core.js?v=11"></script>
-  <script src="flashcards-db.js?v=11"></script>
-  <script src="flashcards-api.js?v=11"></script>
-  <script src="conversation-data.js?v=11"></script>
+  <script src="flashcards-core.js?v=12"></script>
+  <script src="flashcards-db.js?v=12"></script>
+  <script src="flashcards-api.js?v=12"></script>
+  <script src="conversation-data.js?v=12"></script>
   <script>
     const VOCAB_DIR = "vocab/";
     const SLOW_THRESHOLD_MS = 3000;
@@ -512,7 +546,9 @@
         scenario: null,
         turnIndex: 0,
         correct: 0,
+        answered: 0,
         missed: [],
+        transcript: [],
         vars: {},
         wrongAttempts: 0,
         done: false
@@ -559,6 +595,7 @@
       convDesc: document.getElementById("conv-desc"),
       convFinalScore: document.getElementById("conv-final-score"),
       convSummary: document.getElementById("conv-summary"),
+      convAi: document.getElementById("conv-ai"),
       convDoneActions: document.getElementById("conv-done-actions")
     };
 
@@ -1004,12 +1041,15 @@
         scenario: sc,
         turnIndex: 0,
         correct: 0,
+        answered: 0,
         missed: [],
+        transcript: [],
         vars: {},
         wrongAttempts: 0,
         done: false
       };
       el.chat.innerHTML = "";
+      el.convAi.innerHTML = "";
       el.convDone.classList.add("hidden");
       el.convForm.classList.remove("hidden");
       el.convControls.classList.remove("hidden");
@@ -1045,7 +1085,7 @@
       if (!sc) return;
       const total = sc.turns.filter(t => !t.final).length;
       const current = Math.min(state.conv.turnIndex + 1, total);
-      el.convScore.textContent = `प्रश्न ${current}/${total} · ${state.conv.correct} सही`;
+      el.convScore.textContent = `प्रश्न ${current}/${total} · ${state.conv.answered} जवाब`;
     }
 
     function presentConversationTurn() {
@@ -1083,10 +1123,21 @@
       appendUserMessage(answer, false);
       captureConversationVars(turn, answer);
       state.conv.correct++;
+      state.conv.answered++;
+      state.conv.transcript.push({
+        question: turn.bot,
+        expected: turn.expected || "",
+        answer: answer,
+        skipped: false,
+        open: !!turn.open
+      });
       if (turn.reply) {
         appendBotMessage(fillTemplate(turn.reply, state.conv.vars));
       }
-      el.convFeedback.textContent = overridden ? "✓ सही मान लिया।" : "✓ सही!";
+      let feedbackText = "✓ सही!";
+      if (overridden) feedbackText = "✓ सही मान लिया।";
+      else if (turn.open) feedbackText = "✓ दर्ज किया गया।";
+      el.convFeedback.textContent = feedbackText;
       el.convFeedback.className = "feedback correct";
       el.convOverride.classList.add("hidden");
       state.conv.turnIndex++;
@@ -1132,6 +1183,13 @@
       const model = turn.expected || "";
       appendUserMessage(`छोड़ा${model ? ` — सही जवाब: ${model}` : ""}`, true);
       state.conv.missed.push({ bot: turn.bot, expected: turn.expected });
+      state.conv.transcript.push({
+        question: turn.bot,
+        expected: model,
+        answer: "",
+        skipped: true,
+        open: !!turn.open
+      });
       if (turn.reply && !(turn.capture && !state.conv.vars[turn.capture])) {
         appendBotMessage(fillTemplate(turn.reply, state.conv.vars));
       }
@@ -1148,9 +1206,9 @@
       const sc = state.conv.scenario;
       if (!sc) return;
       const total = sc.turns.filter(t => !t.final).length;
-      const correct = state.conv.correct;
-      const scorePct = total ? Math.round(100 * correct / total) : 0;
-      el.convFinalScore.innerHTML = `${scorePct}%<span>${correct}/${total} सही</span>`;
+      const answered = state.conv.answered;
+      const scorePct = total ? Math.round(100 * answered / total) : 0;
+      el.convFinalScore.innerHTML = `${scorePct}%<span>${answered}/${total} जवाब</span>`;
 
       el.convSummary.innerHTML = "";
       if (state.conv.missed.length) {
@@ -1174,7 +1232,7 @@
       } else {
         const note = document.createElement("div");
         note.className = "scenario-desc";
-        note.textContent = "सभी जवाब सही! बहुत बढ़िया!";
+        note.textContent = "सभी प्रश्न पूरे हुए! बहुत बढ़िया!";
         el.convSummary.appendChild(note);
       }
 
@@ -1185,6 +1243,7 @@
       el.convFeedback.className = "feedback";
       el.convInput.disabled = true;
       el.convDone.classList.remove("hidden");
+      requestAiFeedback(state.conv);
 
       el.convDoneActions.innerHTML = "";
       const againBtn = document.createElement("button");
@@ -1206,6 +1265,133 @@
           el.convDoneActions.appendChild(nextBtn);
         }
       }
+    }
+
+    function renderAiError(convState, message) {
+      if (state.conv !== convState) return;
+      const box = el.convAi;
+      box.innerHTML = "";
+      const title = document.createElement("div");
+      title.className = "stat-title";
+      title.textContent = "AI सुझाव";
+      box.appendChild(title);
+      const msg = document.createElement("div");
+      msg.className = "ai-loading";
+      msg.textContent = message;
+      box.appendChild(msg);
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "ai-retry";
+      retry.textContent = "फिर कोशिश कीजिए";
+      retry.onclick = () => requestAiFeedback(convState);
+      box.appendChild(retry);
+    }
+
+    function renderAiFeedback(convState, feedback) {
+      if (state.conv !== convState) return;
+      const box = el.convAi;
+      box.innerHTML = "";
+      const title = document.createElement("div");
+      title.className = "stat-title";
+      title.textContent = "AI सुझाव";
+      box.appendChild(title);
+
+      if (feedback.score !== null && feedback.score !== undefined) {
+        const score = document.createElement("div");
+        score.className = "ai-score";
+        score.textContent = `AI स्कोर: ${feedback.score}/100`;
+        box.appendChild(score);
+      }
+      if (feedback.summary) {
+        const summary = document.createElement("div");
+        summary.className = "ai-summary";
+        summary.textContent = feedback.summary;
+        box.appendChild(summary);
+      }
+      const suggestions = feedback.suggestions || [];
+      if (suggestions.length) {
+        for (const s of suggestions) {
+          const item = document.createElement("div");
+          item.className = "ai-suggestion";
+          if (s.question) {
+            const q = document.createElement("div");
+            q.className = "q";
+            q.textContent = `प्रश्न: ${s.question}`;
+            item.appendChild(q);
+          }
+          if (s.your_answer) {
+            const y = document.createElement("div");
+            y.className = "your";
+            y.textContent = `आपका जवाब: ${s.your_answer}`;
+            item.appendChild(y);
+          }
+          if (s.better) {
+            const b = document.createElement("div");
+            b.className = "better";
+            b.textContent = `बेहतर: ${s.better}`;
+            item.appendChild(b);
+          }
+          if (s.why) {
+            const w = document.createElement("div");
+            w.className = "why";
+            w.textContent = s.why;
+            item.appendChild(w);
+          }
+          box.appendChild(item);
+        }
+      } else if (!feedback.summary) {
+        const none = document.createElement("div");
+        none.className = "ai-loading";
+        none.textContent = "कोई सुझाव नहीं।";
+        box.appendChild(none);
+      }
+    }
+
+    function requestAiFeedback(convState) {
+      const box = el.convAi;
+      box.innerHTML = "";
+      const title = document.createElement("div");
+      title.className = "stat-title";
+      title.textContent = "AI सुझाव";
+      box.appendChild(title);
+      const loading = document.createElement("div");
+      loading.className = "ai-loading";
+      loading.textContent = "सुझाव तैयार हो रहे हैं…";
+      box.appendChild(loading);
+
+      const payload = {
+        scenario: {
+          chapter: convState.scenario.chapter,
+          title: convState.scenario.title
+        },
+        transcript: convState.transcript
+      };
+      fetch("/api/conversation-feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+        .then(async (res) => {
+          let data = null;
+          try {
+            data = await res.json();
+          } catch {}
+          if (!res.ok || !data || !data.ok) {
+            const code = data && data.error;
+            let msg = "AI सुझाव अभी उपलब्ध नहीं हैं।";
+            if (code === "missing_api_key") {
+              msg = "AI सुझाव के लिए सर्वर पर OPENROUTER_API_KEY सेट नहीं है।";
+            } else if (code === "upstream_error") {
+              msg = "AI से जवाब नहीं मिला। थोड़ी देर बाद फिर कोशिश कीजिए।";
+            } else if (code === "empty_transcript") {
+              msg = "सुझाव के लिए कोई जवाब नहीं मिला।";
+            }
+            renderAiError(convState, msg);
+            return;
+          }
+          renderAiFeedback(convState, data.feedback || {});
+        })
+        .catch(() => renderAiError(convState, "AI सुझाव अभी उपलब्ध नहीं हैं।"));
     }
 
     function setMode(mode) {
