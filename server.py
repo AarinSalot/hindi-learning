@@ -184,7 +184,9 @@ def cards():
             (list_name,),
         ).fetchall()
     else:
-        rows = db.execute("SELECT hindi, english FROM cards ORDER BY id").fetchall()
+        rows = db.execute(
+            "SELECT hindi, english FROM cards WHERE list != 'all-words' ORDER BY id"
+        ).fetchall()
     return jsonify([[row["hindi"], row["english"]] for row in rows])
 
 

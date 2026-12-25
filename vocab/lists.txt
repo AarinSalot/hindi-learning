@@ -33,3 +33,4 @@ introductions-p1.txt
 8.6-intransitive-verbs.txt
 8.6-transitive-verbs.txt
 8.8-conjunct-verbs.txt
+all-words.txt

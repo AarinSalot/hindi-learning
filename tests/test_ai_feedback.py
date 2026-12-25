@@ -47,6 +47,7 @@ class TestAiFeedback(unittest.TestCase):
         self.assertIn("greetings-p1", vocab_22)
         self.assertIn("introductions-p1", vocab_22)
         self.assertIn("नमस्ते", vocab_22)
+        self.assertNotIn("all-words", vocab_22)
         self.assertNotIn("3.2-family", vocab_22)
         self.assertNotIn("2.3-numbers", vocab_22)
 

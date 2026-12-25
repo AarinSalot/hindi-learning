@@ -5,6 +5,7 @@ Run with: python3 -m unittest tests/test_server.py -v
 """
 
 import os
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -70,6 +71,30 @@ class TestServer(unittest.TestCase):
             },
         )
         self.assertEqual(res.status_code, 200)
+
+    def test_all_words_list(self):
+        res = self.client.get("/api/lists")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("all-words", res.get_json())
+        self.assertNotIn("2.6-household", res.get_json())
+
+        conn = sqlite3.connect(self.db_path)
+        total_non_all = conn.execute(
+            "SELECT COUNT(*) FROM cards WHERE list != 'all-words'"
+        ).fetchone()[0]
+        all_words = conn.execute(
+            "SELECT COUNT(*) FROM cards WHERE list = 'all-words'"
+        ).fetchone()[0]
+        conn.close()
+        self.assertGreater(all_words, 0)
+
+        all_res = self.client.get("/api/cards")
+        self.assertEqual(all_res.status_code, 200)
+        self.assertEqual(len(all_res.get_json()), total_non_all)
+
+        all_words_res = self.client.get("/api/cards?list=all-words")
+        self.assertEqual(all_words_res.status_code, 200)
+        self.assertEqual(len(all_words_res.get_json()), all_words)
 
     def test_conversation_feedback(self):
         fake = {"score": 80, "summary": "अच्छा!", "suggestions": []}

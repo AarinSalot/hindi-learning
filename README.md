@@ -112,8 +112,10 @@ python3 stats.py my-log.jsonl
 ## Vocab lists
 
 The repo includes lists from *Basic Hindi* (MSU Open Books), chapters 2.2 through 8.8
-(30 lists, ~700 cards). Pick one from the dropdown, or use “All lists” to drill
-everything together. See `vocab/lists.txt` for the full list.
+(35 lists, ~700 cards, including `all-words` — a deduplicated complete vocabulary
+list of all 677 cards). Pick one from the dropdown, or use “All lists” to drill
+the original lists together (`all-words` is excluded from “All lists” so cards
+are not duplicated). See `vocab/lists.txt` for the full list.
 
 ### Adding vocab lists
 

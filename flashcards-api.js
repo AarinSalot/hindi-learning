@@ -112,7 +112,9 @@
     }
     const files = listName
       ? [VOCAB_DIR + toFile(listName)]
-      : (await loadLists()).map((f) => VOCAB_DIR + toFile(f));
+      : (await loadLists())
+          .filter((f) => f !== "all-words.txt")
+          .map((f) => VOCAB_DIR + toFile(f));
     const cards = [];
     for (const file of files) {
       try {

@@ -1,0 +1,680 @@
+# Complete vocabulary — every word from all lists (deduplicated)
+# Format: Hindi | English meaning
+
+नमस्ते | Hello (n.)
+क्या | What (pron. & adj.)
+हाल | Condition/Situation (n.)
+क्या हाल है? | How are you? (informal)
+सब | All (adj.)
+ठीक | Okay (adj.)
+सब ठीक है | All is well
+और | And (conj.)
+तुम | You (informal) (pron.)
+मैं | I (pron.)
+भी | too (adv. & conj.)
+चलना | to walk / to go (v.)
+फिर | again (adj.)
+मिलना | to meet / to see (v.)
+परिचय | Introduction (n.)
+आपका | Your (Honorific/Formal) (adj.)
+नाम | Name (n.)
+मेरा | My (pron.)
+कहाँ | Where (adv.)
+कब | When (adv.)
+से | From (pp.)
+आप | You (Honorific/Formal) (pron.)
+कितना | How much/many (adj.)
+साल | year (n.)
+की | 's (of) (pp.)
+उम्र | Age (n.f.)
+यह | S/he, This (pron.)
+लड़का | Boy (n.)
+कौन | Who (pron. & adj.)
+अच्छा | Good/Well (adj.)
+धन्यवाद | Thanks (n.)
+मिलना | To meet (v.)
+ख़ुशी | Happiness (n.f.)
+मुझे | To me (Dative case form of I) (pron.)
+अंग्रेज़ी | English (n.f.)
+राजनीति शास्त्र | Political Science (n.)
+अर्थ शास्त्र | Economics (n.)
+शून्य | Zero (0)
+एक | One (1)
+दो | Two (2)
+तीन | Three (3)
+चार | Four (4)
+पाँच | Five (5)
+छह | Six (6)
+सात | Seven (7)
+आठ | Eight (8)
+नौ | Nine (9)
+दस | Ten (10)
+प्रिय | Dear (adj.)
+मेज़बान | Host (adj.)
+परिवार | Family (n.m.)
+बाईस | Twenty two (adj.)
+साल | Year (n.m.)
+विश्वविद्यालय | University (n.m.)
+छात्रा | Student (female) (n.f.)
+मेरा | My (adj.)
+मेजर | Major (n.m.)
+संगीत | Music (n.m.)
+राज्य | State (n.m.)
+मगर | But (conj.)
+रहना | To live (v.i.)
+लोग | People (n.m.)
+मिलना | To meet (v.i.)
+x के लिए | For X (pp.)
+बहुत | Very (adj. & adv.)
+उत्साहित | Excited (adj.)
+आपकी | Yours (adj.)
+अतिथी | Guest (n.m.)
+मकान | House (m.)
+दीवार | Wall (f.)
+फ़र्श | Floor (m.)
+दरवाज़ा | Door (m.)
+खिड़की | Window (f.)
+छत | Roof, ceiling (f.)
+कुर्सी | Chair (f.)
+अलमारी | Cupboard, wardrobe, shelf (f.)
+चाबी | Key (f.)
+ताला | Lock (m.)
+परदा | Curtain (m.)
+गुसलख़ाना | Bathroom (m.)
+तौलिया | Towel (m.)
+साबुन | Soap (m.)
+तेल | Oil (m.)
+आईना / शीशा | Mirror (m.)
+कंघी | Comb (f.)
+खाट | Cot (f.)
+पलंग | Bed (m.)
+चादर | Sheet (f.)
+रज़ाई | Quilt (f.)
+कंबल | Blanket (m.)
+तकिया | Pillow (m.)
+लैंप | Lamp (m.)
+बल्ब | Bulb (m.)
+घड़ी | Watch, clock (f.)
+तस्वीर | Picture, photograph (f.)
+कैलेंडर | Calendar (m.)
+थैला | Bag (m.)
+मोमबत्ती | Candle (f.)
+रसोई | Kitchen (f.)
+दूध | Milk (m.)
+चाकू | Knife (m.)
+कटोरा | Big bowl (m.)
+कटोरी | Small bowl (f.)
+थाली | Metal plate (f.)
+बर्तन | Utensil (m.)
+कड़ाही | A frying pan, wok (f.)
+गिलास | Glass (m.)
+चूल्हा | Stove (m.)
+चिमटा | Tongs (m.)
+पतीला | Cooking vessel (m.)
+तवा | Skillet (m.)
+चकला | Rolling board (m.)
+चौकी | Kneading board/ rectangular seat/bench (f.)
+प्याला | Cup (m.)
+इस्तरी | Iron (f.)
+झाड़ू | Broom (f.)
+टोपी | Cap (f.)
+मोज़ा | Socks (m.)
+रूमाल | Handkerchief (m.)
+सेब | Apple (m.)
+आम | Mango (m.)
+केला | Banana (m.)
+संतरा | Orange (m.)
+तरबूज़ | Watermelon (m.)
+अनन्नास | Pineapple (m.)
+पपीता | Papaya (m.)
+अनार | Pomegranate (m.)
+अँगूर | Grapes (m.)
+आलू | Potato (m.)
+प्याज़ | Onion (m.)
+टमाटर | Tomato (m.)
+पालक | Spinach (m.)
+मटर | Peas (m.)
+फूल गोभी | Cauliflower (f.)
+धनिया | Coriander (m.)
+पत्ता गोभी | Cabbage (f.)
+बैंगन | Egg plant (m.)
+शिमला मिर्च | Bell pepper (f.)
+नींबू | Lemon (m.)
+खीरा | Cucumber (m.)
+रिश्तेदार | Relative (n.m.)
+माँ / माता | Mother (n.f.)
+पिता | Father (n.m.)
+भाई | Brother (n.m.)
+भाभी | Brother's wife (n.f.)
+बहन / बहिन | Sister (n.f.)
+बहनोई | Sister’s husband (n.m.)
+दादा | Paternal Grand father (n.m.)
+दादी | Paternal Grand mother (n.f.)
+नाना | Maternal Grand father (n.m.)
+नानी | Maternal Grand mother (n.f.)
+चाचा | Father’s brother (n.m.)
+चाची | Father’s brother’s wife (n.f.)
+बुआ | Father’s sister (n.f.)
+फूफा | Father’s sister’s husband (n.m.)
+मामा | Mother’s brother (n.m.)
+मामी | Mother’s brother’s wife (n.f.)
+मौसी | Mother’s sister (n.f.)
+मौसा | Mother’s sister’s husband (n.m.)
+चचेरा भाई /चचेरी बहन | Cousin brother-sister (kids of चाचा-चाची ) (n.m./f.)
+फूफेरा भाई /फूफेरी बहन | Cousin brother-sister (kids of बुआ-फूफा ) (n.m./f.)
+ममेरा भाई / ममेरी बहन | Cousin brother-sister (kids of मामा-मामी ) (n.m./f.)
+मौसेरा भाई / मौसेरी बहन | Cousin brother-sister (kids of मौसा-मौसी ) (n.m./f.)
+सौतेला भाई / सौतेली बहन | Half brother/sister (n.m./f.)
+पालतू कुत्ता / बिल्ली | Pet dog / cat (n.m./f.)
+पति | Husband (n.m.)
+पत्नी | Wife (n.f.)
+बेटा | Son (n.m.)
+बेटी | Daughter (n.f.)
+बहू | Daughter-in-law (n.f.)
+दामाद | Son-in-law (n.m.)
+सास | Mother-in-law (n.f.)
+ससुर | Father-in-law (n.m.)
+साला | Brother-in-law (from the husband’s point of view) (n.m.)
+साली | Sister-in-law (from the husband’s point of view) (n.f.)
+देवर | Brother-in-law (from the wife’s point of view) (n.m.)
+देवरानी | Wife of a brother-in-law (from the wife’s point of view) (n.f.)
+ननद | Sister-in-law (from the wife’s point of view) (n.f.)
+ननदोई | Husband of sister-in-law (from the wife’s point of view) (n.m.)
+हमारा | Our (adj.)
+तेरा | Your (adj.)
+तुम्हारा | Your (adj.)
+आपका | Your (adj.)
+इसका / उसका | His / Her (adj.)
+इनका / उनका | Their (adj.)
+किसका | Whose (for singular) (adj.)
+किनका | Whose (for plural) (adj.)
+छोटा | Small / Younger (adj.)
+बड़ा | Big / Older (adj.)
+प्यारा | Lovely (adj.)
+सुखी | Happy (adj.)
+दुखी | Sad (adj.)
+स्वच्छ | Clean (adj.)
+साफ़ | Clean (adj.)
+शुद्ध | Pure (adj.)
+गन्दा | Dirty (adj.)
+कुशल | Skilled (adj.)
+अकुशल | Unskilled (adj.)
+अभियंता | Engineer (n.m.)
+सरल | Simple / Easy (adj.)
+मुश्किल | Difficult/ Hard (adj.)
+महिला | Woman (n.f.)
+पुरुष | Man (n.m.)
+अच्छा | Good (adj.)
+बुरा | Bad (adj.)
+ख़राब | Bad (adj.)
+अध्यापिका | Female teacher (n.f.)
+होशियार | Intelligent (adj.)
+तेज़ | Intelligent / Fast/ clever (adj.)
+चतुर | Clever (adj.)
+मूर्ख | Foolish (adj.)
+सुन्दर | Beautiful (adj.)
+ख़ूबसूरत | Beautiful (adj.)
+बदसूरत | Ugly (adj.)
+कुरूप | Ugly (adj.)
+लंबा | Tall (adj.)
+नाटा | Short (in height) (adj.)
+बूढ़ा /बूढ़ी | Old (For animate nouns) (adj.)
+पुराना / पुरानी | Old (For inanimate nouns) (adj.)
+सदस्य | Member (n.m.)
+लोग | People (n. m.)
+त्योहार | Festival (n.m.)
+कुछ | Some (adj.)
+धनी / अमीर | Rich (adj.)
+निर्धन /गरीब | Poor (adj.)
+मोटा | Fat/Big (adj.)
+पतला | Thin (adj.)
+ईमानदार | Honest (adj.)
+बेईमान | Dishonest (adj.)
+व्यापारी | Business man/woman (n.m.)
+कुँवारी / कुँवारा | Unmarried woman/man (adj.)
+शादीशुदा | Married (adj.)
+मेहनती | Hard-working (adj.)
+आलसी | Lazy (adj.)
+सामाजिक | Social (adj.)
+कार्यकर्ता | Worker (n.m.)
+प्रसिद्ध | Famous (adj.)
+मशहूर | Famous (adj.)
+बदनाम | Infamous (adj.)
+गायिका | Female singer (n.f.)
+किसान | Farmer (n.m.)
+गृहिणी | House wife (n.f.)
+सुख-दुःख की घड़ी | In the time of happiness and sorrow (phrase)
+साथ देना | To support (v.t.)
+अच्छा | Good
+बुरा | Bad
+लंबा | Tall/Long
+छोटा | Short/Small/Younger
+बड़ा | Big/Elder
+सुन्दर | Beautiful
+कुरूप | Ugly
+होशियार | Intelligent
+मूर्ख | Foolish
+मोटा | Fat/Big
+काला | Black
+नीला | Blue
+भूरा | Brown
+धूसर/स्लेटी | Gray
+हरा | Green
+नारंगी | Orange
+बैंगनी | Purple
+लाल | Red
+सफ़ेद | White
+पीला | Yellow
+हल्का | Light
+भारी | Heavy
+अँधेरा | Dark
+साफ़ | Clean
+गंदा | Dirty
+आसान | Easy
+कठिन | Hard
+सस्ता | Cheap
+महँगा | Expensive
+नया | New (thing)
+पुराना | Old (thing)
+सही | Right
+ग़लत | Wrong
+मज़बूत | Strong
+कमज़ोर | Weak
+बूढ़ा | Old (person)
+जवान | Young
+क्या | What
+कौन | Who
+किसको | Whom
+किसका / किसकी / किसके | Whose
+कौन सा / सी / से | Which
+कब | When
+कहाँ | Where
+क्यों | Why
+कैसा / कैसी / कैसे | How
+कितना/ कितनी / कितने | How many/much
+दरवाज़ा | Door (n.m.)
+बैठक | Living room (n.f.)
+रसोई | Kitchen (n.f.)
+गलियारा | Corridor/Hallway (n.m.)
+पढ़ाई का कमरा | Study room (n.m.)
+फ़र्श | Floor (n.m.)
+सीढ़ी | Staircase (n.f.)
+सोने का कमरा | Bedroom (n.m.)
+खिड़की | Window (n.f.)
+छत | Roof (n.f.)
+छज्जा | Balcony (n.m.)
+बगीचा | Garden (n.m.)
+शौचालय | Toilet (n.m.)
+स्नानघर | Shower/Bathroom (n.m.)
+भोजन कक्ष (खाने का कमरा) | Dining room (n.m.)
+दरी | Rug (n.f.)
+बिस्तर | Bed (n.m.)
+कुर्सी | Chair (n.f.)
+मेज़ | Table (n.f.)
+सोफ़ा | Sofa (n.m.)
+अलमारी | Wardrobe (n.f.)
+किताब | Book (n.f.)
+पौधा | Plant (n.m.)
+तस्वीर | Picture (n.f.)
+परदा | Curtain (n.m.)
+बत्ती | Light bulb (n.f.)
+पंखा | Fan (n.m.)
+फूलदान/ गुलदस्ता | Flower vase (n.m.)
+घड़ी | Clock/watch (n.f.)
+आईना | Mirror (n.f.)
+सड़क | Road (n.f.)
+राजमार्ग | Highway (n.m.)
+बस अड्डा | Bus station (n.m.)
+रेलवे स्टेशन | Railway station (n.m.)
+हवाईअड्डा | Airport (n.m.)
+नदी | River (n.f.)
+तालाब | Pond (n.m.)
+झील | Lake (n.f.)
+पहाड़ | Mountain (n.m.)
+सिनेमा घर | Cinema hall (n.m.)
+बैंक | Bank (n.m.)
+मैदान | Sports field (n.m.)
+बाज़ार | Market (n.m.)
+दुकान | Shop (n.f.)
+भोजनालय | Restaurant (n.m.)
+होटल | Hotel (n.m.)
+भवन / इमारत | Building (n.m./n.f.)
+अस्पताल | Hospital (n.m.)
+कार्यालय | Office (n.m.)
+डाकघर | Post office (n.m.)
+पुलिस थाना | Police station (n.m.)
+चिड़ियाघर | Zoo (n.m.)
+पुस्तकालय | Library (n.m.)
+संग्रहालय | Museum (n.m.)
+पुल | Bridge (n.m.)
+मॉल | Shopping mall (n.m.)
+स्कूल/ विद्यालय | School (n.m.)
+कॉलेज/महाविद्यालय | College (n.m.)
+पेट्रोल पम्प | Gas station (n.m.)
+मेज़बान | Host (n.m.)
+चिट्ठी | Letter (n.f.)
+दोनों | Both (adj.)
+सरकारी | Governmental (adj.)
+शहर | Town (n.m.)
+में | In
+पर | On / At
+से | From / By / With / Since
+का / की / के | 's (of)
+को | To
+x के लिये | For X
+x के बारे में | About X
+x की वजह से / के कारण | Because of X
+x से दूर | Far from X
+x के नज़दीक / पास | Near X
+x से / के पहले | Before X
+x के बाहर | Outside X
+x के अंदर | Inside X
+x के बाद | After X
+x के ऊपर | Above / On top of X
+x के नीचे | Under / Beneath X
+x की तरफ़ | Towards X
+x के सामने | In front of X
+x के पीछे | Behind X
+x के आगे | Ahead of X
+x के साथ | Together with / Along with X
+x और y के बीच | Between X and Y
+मेरे शहर में | In my town
+मेज़ पर | On a table
+घर पर | At home
+भारत से | From India
+ट्रेन से | By train
+कलम से | With a pen
+बचपन से | Since childhood
+लड़के को | To a boy
+आप को | To you
+घर के लिये | For house
+शहर के बारे में | About town
+आप की वजह से / के कारण | Because of you
+घर से दूर | Far from home
+घर के नज़दीक / पास | Near home
+स्कूल से / के पहले | Before school
+घर के बाहर | Outside home
+घर के अंदर | Inside the home
+स्कूल के बाद | After school
+घर के ऊपर | Above/ on/ on top of home
+छत के नीचे | Under/ beneath/ below roof
+आप की तरफ़ | Towards you
+आप के सामने | In front of you
+आप के पीछे | Behind you
+आप के आगे | Ahead of you
+आप के साथ | Together with/ with/ along with you
+स्कूल और घर के बीच | Between school and home
+भइया | Elder brother (also used for an older man) (n.m.)
+चाहिए | Need (v.i.)
+x के पास | X has (phrase)
+कौन-कौन सी | What all (phrase)
+सब्ज़ी | Vegetable (n.f.)
+आलू | Potato (n.m.)
+प्याज़ | Onion (n.m.)
+टमाटर | Tomato (n.m.)
+गोभी | Cauliflower (n.f.)
+मूली | Radish (n.f.)
+पालक | Spinach (n.m.)
+करेला | Bitter gourd (n.m.)
+बैंगन | Eggplant (n.m.)
+मटर | Pea (n.m.)
+माफ़ कीजिये | Sorry (phrase)
+मगर | If (conj.)
+आजकल | These days (adv)
+मौसम | Weather (n.m.)
+इसलिए | Therefore (conj)
+कोई बात नहीं | No worries (phrase)
+कितने का | How much (phrase)
+x को लगता है कि | X feels that (phrase)
+महँगा | Expensive (adj.)
+बहुत | Very (adv.)
+दाम | Cost (n.m.)
+आयात | Import (n.m.)
+x कहाँ मिलेगा ? | Where will I get X? (phrase)
+आधा | Half (adj.)
+फल | Fruit (n.m.)
+दर्जन | Dozen (adj.)
+केला | Banana (n.m.)
+सेब | Apple (n.m.)
+आना | To come (v.i.)
+स्वागत | Welcome (n.m.)
+बैठना | To sit (v.i.)
+धन्यवाद | Thanks (n.m.)
+x के पास | Near X (pp.)
+ख़ाली | Available (adj.)
+x के बाहर | Outside of X (pp.)
+दृश्य | Scene (n.m.)
+देखना | To see (v.t.)
+पसंद करना | To like (v.t.)
+पानी | Water (n.m.)
+x के अलावा | Other than X (pp.)
+लेना | To take (v.t.)
+हरी | Green (adj.)
+स्वादिष्ट | Delicious (adj.)
+पसंद | Like
+नापसंद | Dislike
+चाहिए | Need
+रास्ता बताना | To tell the direction
+दाहिने मुड़ना | To turn right
+सीधा जाना | To go straight
+थोड़ी दूर पर | At a little distance
+बाएँ मुड़ना | To turn left
+थोड़ी देर में | In a little while
+करना | To do (v.t.)
+सीखना | To learn (v.t.)
+जाना | To go (v.i.)
+बात करना | To converse (v.t.)
+हँसना | To laugh (v.i.)
+मुड़ना | To turn (v.i.)
+रोना | To cry/weep (v.i.)
+पहुँचना | To reach (v.i.)
+महसूस करना | To feel (v.t.)
+लौटना | To return (v.i.)
+उपयोग करना | To use (v.t.)
+दौड़ना | To run (v.i.)
+इंतज़ार करना | To wait (v.t.)
+अभ्यास करना | To practice (v.t.)
+याद करना | To remember (v.t.)
+कसरत करना | To exercise (v.t.)
+खत्म करना | To end (v.t.)
+खाना | To eat (v.t.)
+साफ़ करना | To clean (v.t.)
+खाना बनाना | To make food (v.t.)
+खोलना | To open (v.t.)
+पीना | To drink (v.t.)
+बंद करना | To shut down (v.t.)
+मरना | To die (v.i.)
+समझाना | To explain (v.dt.)
+खड़ा होना | To stand up (v.i.)
+खरीदना | To buy (v.dt.)
+बैठना | To sit down (v.i.)
+बेचना | To sell (v.dt.)
+सोना | To sleep (v.i.)
+देखना | To see/watch (v.t.)
+जागना | To wake up (v.i.)
+धोना | To wash (v.t.)
+आराम करना | To rest (v.t.)
+चाहना | To want (v.t.)
+पढ़ना | To read/study (v.t.)
+प्राप्त करना | To receive (v.t.)
+पढ़ाना | To teach (v.t.)
+योजना बनाना | To plan (v.t.)
+लिखना | To write (v.t.)
+रखना | To keep (v.t.)
+बोलना | To speak (v.t.)
+सैर करना | To tour (v.t.)
+पूछना | To ask (v.dt.)
+सवारी करना | To ride (v.t.)
+कहना | To say (v.t.)
+लेना | To take (v.dt.)
+सुनना | To listen (v.t.)
+देना | To give (v.dt.)
+उत्तर देना | To answer (v.t.)
+माफ़ करना | To forgive (v.t.)
+सुबह | Morning (n.f.)
+सवा | 1:15 AM/PM (adj.)
+दोपहर | Afternoon (n.f.)
+डेढ़ | 1:30 AM/PM (adj.)
+शाम | Evening (n.f.)
+ढाई | 2:30 AM/PM (adj.)
+रात | Night (n.f.)
+सवा दो | 2:15 AM/PM (phrase)
+दिन | Day (n.m.)
+साढ़े तीन | 3:30 AM/PM (phrase)
+रविवार | Sunday (n.m.)
+पौने चार | 3:45 AM/PM (phrase)
+सोमवार | Monday (n.m.)
+x के पहले | Before X (pp.)
+मंगलवार | Tuesday (n.m.)
+x के बाद | After X (pp.)
+बुधवार | Wednesday (n.m.)
+सप्ताह | Week (n.m.)
+गुरूवार | Thursday (n.m.)
+सप्ताहांत | Weekend (n.m.)
+शुक्रवार | Friday (n.m.)
+महीना | Month (n.m.)
+शनिवार | Saturday (n.m.)
+वर्ष / साल | Year (n.m.)
+बजे | O’clock (n.m.)
+कितने बजे | At what time (phrase)
+३ बजे हैं | It is 3 o’clock. (phrase)
+आप x बजे क्या करते/करती हैं? | What do you do at X o’clock? (phrase)
+दोस्त | Friend (n.m./f.)
+x की तरफ़ | Towards X (pp.)
+आशा | Hope (n.f.)
+तेज़ी से | Fast (adv.)
+विशेष | Special (adj.)
+कारण | Reason (n.m.)
+बचाना | To save (v.t.)
+वापस | Return (adv.)
+उठाना | To lift (v.t.)
+बिताना | To spend (v.i.)
+भागना | To run away (v.i.)
+बाहर | Out (adj.)
+पैर | Leg (n.m.)
+घूमना | To roam around (v.i.)
+फंसना | To be stuck (v.t.)
+पिछ्ला | Last (adj.)
+गिरना | To fall (v.i.)
+चचेरी बहन | Paternal uncle’s daughter (n.f.)
+पड़ना | To lie down (v.i.)
+शादी | Marriage (n.f.)
+सुरक्षित | Safe (adj.)
+ख़ुश | Happy (adj.)
+दर्द | Pain (n.m.)
+तैयारी | Preparation (n.f.)
+महशूस करना | To feel (v.t.)
+धूम-धाम | Grandeur (adj.)
+खरीदना | To buy (v.t.)
+पहुँचना | To arrive (v.t.)
+गोलगप्पा | An Indian snacks (n.m.)
+हड्डी | Bone (n.f.)
+टूटना | Break (v.i.)
+छोटा | Small (adj.)
+इलाज़ करना | To treatment (v.t.)
+बच्चा | Child (n.m.)
+आराम | Rest (n.m.)
+हिदायत देना | To instruct (v.t.)
+पार करना | To cross (v.t.)
+ख्याल रखना | To take care (v.t.)
+स्वतंत्रता दिवस | Independence day (n.m.)
+क्योंकि | Because (conj.)
+हार्दिक | Hearty (adj.)
+राष्ट्रीय | National (adj.)
+शुभकामनाएँ | Congratulations (n.f.)
+मनाना | To celebrate (v.t.)
+जगह | Place (n.f.)
+कुछ | A few/some (pron., adj., & adv.)
+प्रवेश | Entry (n.m.)
+ऐतिहासिक | Historical (adj.)
+नि:शुल्क | Free (adj.)
+स्थान | Place (n.m.)
+क्षेत्रीय | Regional (adj.)
+शायद | Perhaps (adv.)
+गणतंत्रता दिवस | Republic day (n.m.)
+बताना | To tell (v.t.)
+गाँधी जयन्ती | Gandhi’s birthday (n.f.)
+कोई | Someone (pron. & adj.)
+ख़ुशी | Happiness (adj.)
+योजना | Plan (n.f.)
+जन्मदिन | Birthday (n.m.)
+मुबारक | Congratulations (adj.)
+आदरणीय | Respected (adj.)
+भाग्यशाली | Fortunate (adj.)
+आकर्षित करना | To attract (v.t.)
+माँ | Mother (n.f.)
+x के साथ | With x (pp.)
+रहना | To stay (v.i.)
+अलग | Different/Separate (adj.)
+कुशलता | Well, efficient (n.f.)
+अवसर मिलना | To get an opportunity (v.i.)
+अनोखी | Unique (adj.)
+आगे | Ahead (adv.)
+मदद करना | To help (v.t.)
+मानना | To suppose/To agree (v.t.)
+पत्र | Letter (n.m.)
+छोड़ना | To leave (v.t.)
+देश | Country (n.m.)
+थोड़ा | A little (adj.)
+आम तौर से/पर | Generally (adv.)
+मुश्किल | Difficult (adj.)
+बहुभाषी | Multilingual (adj.)
+पढ़ाई | Study (n.f.)
+लगना | To feel/appear (v.i.)
+मिठाई | Sweets (n.f.)
+पूरा होना | To be completed (v.i.)
+समझना | To understand (v.i.)
+हृदय | Heart (n.m.)
+कपड़ा | Cloth (n.m.)
+जब …. तब… | When….then… (conj.)
+कोशिश करना | To try
+पहली बार | First time (adv.)
+शीघ्र | Soon (adv.)
+भाषा | Language (n.f.)
+धार्मिक | Religious (adj.)
+अवश्य | Certainly (adv.)
+संस्कृति | Culture (n.f.)
+पर्यटन | Tourism (n.m.)
+x के बारे में | About x (pp.)
+स्थल | Place (n.m.)
+प्रणाम | Hello/Bye (n.m.)
+जानकारी | Information (n.f.)
+यात्रा | Travel (n.f.)
+प्यार | Love (n.m.)
+बहुत | Much/Very (adj. & adv.)
+विविधता | Diversity (n.f.)
+जाना | To go
+आना | To come
+बैठना | To sit
+सोना | To sleep
+टहलना | To stroll
+गिरना | To fall
+दौड़ना | To run
+टूटना | To be broken
+रोना | To cry/weep
+हँसना | To laugh
+पहुँचना | To arrive
+खाना | To eat
+पढ़ना | To study/read
+लिखना | To write
+पूछना | To ask
+पढ़ाना | To teach
+कहना | To say
+बताना | To tell
+खोलना | To open
+तोड़ना | To break
+सोचना | To think
+देखना | To watch/see
+फ़ैसला करना | To decide
+साफ़ करना | To clean
+वापस करना | To return
+ख़त्म करना | To finish
+कम करना | To reduce
+ठीक करना | To fix up
+तैयार करना | To prepare
+शुरू करना | To start
+मरम्मत करना | To repair
+x की मदद करना | To help X
+x का इंतज़ार करना | To wait for X
+x की कोशिश करना | To try X
+x का अभ्यास करना | To practice X

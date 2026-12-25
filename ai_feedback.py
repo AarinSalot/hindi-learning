@@ -71,6 +71,8 @@ def load_learned_vocab(chapter, max_cards=200):
             continue
         filename = line if line.endswith(".txt") else line + ".txt"
         stem = Path(filename).stem
+        if stem == "all-words":
+            continue
         match = re.match(r"^(\d+)\.(\d+)", stem)
         if match:
             section = (int(match.group(1)), int(match.group(2)))
