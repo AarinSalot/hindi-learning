@@ -86,6 +86,25 @@ def init_db():
     else:
         list_files = sorted(VOCAB_DIR.glob("*.txt"))
 
+    # Remove cards (and their history) for vocab lists that no longer exist.
+    valid_lists = {Path(f).stem for f in list_files}
+    if valid_lists:
+        placeholders = ",".join("?" for _ in valid_lists)
+        stale_ids = [
+            row[0]
+            for row in db.execute(
+                f"SELECT id FROM cards WHERE list NOT IN ({placeholders})",
+                tuple(valid_lists),
+            ).fetchall()
+        ]
+        for card_id in stale_ids:
+            db.execute("DELETE FROM attempts WHERE card_id = ?", (card_id,))
+            db.execute("DELETE FROM overrides WHERE card_id = ?", (card_id,))
+        db.execute(
+            f"DELETE FROM cards WHERE list NOT IN ({placeholders})",
+            tuple(valid_lists),
+        )
+
     for filename in list_files:
         list_name = Path(filename).stem
         with open(VOCAB_DIR / filename if not Path(filename).is_absolute() else filename, "r", encoding="utf-8") as fh:

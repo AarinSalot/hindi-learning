@@ -3,7 +3,11 @@ greetings-p1.txt
 introductions-p1.txt
 2.3-numbers.txt
 2.5-study-abroad.txt
-2.6-household.txt
+2.6-house-parts.txt
+2.6-bathroom.txt
+2.6-bedroom.txt
+2.6-kitchen.txt
+2.6-household-misc.txt
 2.6-fruits-vegetables.txt
 3.2-family.txt
 3.3-family-2.txt

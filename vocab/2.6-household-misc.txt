@@ -1,0 +1,8 @@
+# Household and personal items
+# Format: Hindi | English meaning
+
+इस्तरी | Iron (f.)
+झाड़ू | Broom (f.)
+टोपी | Cap (f.)
+मोज़ा | Socks (m.)
+रूमाल | Handkerchief (m.)

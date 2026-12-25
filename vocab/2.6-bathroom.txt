@@ -1,0 +1,9 @@
+# Bathroom and grooming
+# Format: Hindi | English meaning
+
+गुसलख़ाना | Bathroom (m.)
+तौलिया | Towel (m.)
+साबुन | Soap (m.)
+तेल | Oil (m.)
+आईना / शीशा | Mirror (m.)
+कंघी | Comb (f.)

@@ -1,0 +1,16 @@
+# Bedroom and linens
+# Format: Hindi | English meaning
+
+खाट | Cot (f.)
+पलंग | Bed (m.)
+चादर | Sheet (f.)
+रज़ाई | Quilt (f.)
+कंबल | Blanket (m.)
+तकिया | Pillow (m.)
+लैंप | Lamp (m.)
+बल्ब | Bulb (m.)
+घड़ी | Watch, clock (f.)
+तस्वीर | Picture, photograph (f.)
+कैलेंडर | Calendar (m.)
+थैला | Bag (m.)
+मोमबत्ती | Candle (f.)

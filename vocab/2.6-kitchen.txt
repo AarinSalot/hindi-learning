@@ -1,0 +1,19 @@
+# Kitchen and utensils
+# Format: Hindi | English meaning
+
+रसोई | Kitchen (f.)
+दूध | Milk (m.)
+चाकू | Knife (m.)
+कटोरा | Big bowl (m.)
+कटोरी | Small bowl (f.)
+थाली | Metal plate (f.)
+बर्तन | Utensil (m.)
+कड़ाही | A frying pan, wok (f.)
+गिलास | Glass (m.)
+चूल्हा | Stove (m.)
+चिमटा | Tongs (m.)
+पतीला | Cooking vessel (m.)
+तवा | Skillet (m.)
+चकला | Rolling board (m.)
+चौकी | Kneading board/ rectangular seat/bench (f.)
+प्याला | Cup (m.)

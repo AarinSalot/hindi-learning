@@ -1,0 +1,14 @@
+# House parts and furniture
+# Format: Hindi | English meaning
+
+मकान | House (m.)
+दीवार | Wall (f.)
+फ़र्श | Floor (m.)
+दरवाज़ा | Door (m.)
+खिड़की | Window (f.)
+छत | Roof, ceiling (f.)
+कुर्सी | Chair (f.)
+अलमारी | Cupboard, wardrobe, shelf (f.)
+चाबी | Key (f.)
+ताला | Lock (m.)
+परदा | Curtain (m.)
