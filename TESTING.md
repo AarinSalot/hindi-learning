@@ -89,6 +89,7 @@ pkill -f "PORT=5001 python3 server.py"
 - [ ] Correct answers show green feedback with elapsed time.
 - [ ] Wrong answers show the correct answer and reveal "I was right" (`O`).
 - [ ] Skip (`S`) and Next (`Enter`) work.
+- [ ] Done-screen shortcuts work: `R` Start over, `M` Retry missed, `F` Review flagged, `C` combined; conversation `R`/`B`/`N`.
 - [ ] Timer pauses when the tab loses focus or goes hidden.
 - [ ] No card appears twice in a row during a session.
 - [ ] End-of-session screen shows score, per-direction bars, per-card breakdown, and a retry button.

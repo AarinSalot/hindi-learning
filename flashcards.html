@@ -477,10 +477,10 @@
     </div>
   </div>
 
-  <script src="flashcards-core.js?v=18"></script>
-  <script src="flashcards-db.js?v=18"></script>
-  <script src="flashcards-api.js?v=18"></script>
-  <script src="conversation-data.js?v=18"></script>
+  <script src="flashcards-core.js?v=19"></script>
+  <script src="flashcards-db.js?v=19"></script>
+  <script src="flashcards-api.js?v=19"></script>
+  <script src="conversation-data.js?v=19"></script>
   <script>
     const VOCAB_DIR = "vocab/";
     const SLOW_THRESHOLD_MS = 3000;
@@ -900,6 +900,25 @@
       saveAppState();
     }
 
+    function appendShortcutHint(btn, key) {
+      if (!key) return;
+      btn.dataset.shortcut = key.toLowerCase();
+      btn.appendChild(document.createTextNode(" "));
+      const hint = document.createElement("span");
+      hint.className = "kbd-hint";
+      hint.textContent = key;
+      btn.appendChild(hint);
+    }
+
+    function clickShortcut(container, key) {
+      if (!container) return false;
+      const btn = [...container.querySelectorAll("button[data-shortcut]")]
+        .find(b => b.dataset.shortcut === key);
+      if (!btn) return false;
+      btn.click();
+      return true;
+    }
+
     function renderDoneActions() {
       const existing = el.done.querySelector(".done-actions");
       if (existing) existing.remove();
@@ -907,29 +926,30 @@
       const actions = document.createElement("div");
       actions.className = "done-actions";
 
-      const makeBtn = (label, handler, secondary = true) => {
+      const makeBtn = (label, handler, secondary = true, shortcut = "") => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = secondary ? "btn secondary" : "btn";
         btn.textContent = label;
+        appendShortcutHint(btn, shortcut);
         btn.onclick = handler;
         return btn;
       };
 
-      actions.appendChild(makeBtn("Start over", () => startSession(), false));
+      actions.appendChild(makeBtn("Start over", () => startSession(), false, "R"));
 
       const missed = uniqueCards(state.wrong);
       const flagged = state.sessionCards.filter(card => state.flags[flagKey(card)]);
       const combined = uniqueCards([...missed, ...flagged]);
 
       if (missed.length) {
-        actions.appendChild(makeBtn(`Retry missed (${missed.length})`, () => startSession(missed)));
+        actions.appendChild(makeBtn(`Retry missed (${missed.length})`, () => startSession(missed), true, "M"));
       }
       if (flagged.length) {
-        actions.appendChild(makeBtn(`Review flagged (${flagged.length})`, () => startSession(flagged)));
+        actions.appendChild(makeBtn(`Review flagged (${flagged.length})`, () => startSession(flagged), true, "F"));
       }
       if (missed.length && flagged.length) {
-        actions.appendChild(makeBtn(`Review flagged + missed (${combined.length})`, () => startSession(combined)));
+        actions.appendChild(makeBtn(`Review flagged + missed (${combined.length})`, () => startSession(combined), true, "C"));
       }
 
       el.done.appendChild(actions);
@@ -1413,6 +1433,7 @@
       againBtn.type = "button";
       againBtn.className = "btn";
       againBtn.textContent = "फिर से शुरू करें";
+      appendShortcutHint(againBtn, "R");
       againBtn.onclick = () => startConversation(sc.id);
       el.convDoneActions.appendChild(againBtn);
 
@@ -1421,6 +1442,7 @@
         backBtn.type = "button";
         backBtn.className = "btn secondary";
         backBtn.textContent = "पिछला प्रश्न";
+        appendShortcutHint(backBtn, "B");
         backBtn.onclick = () => goBackConversation();
         el.convDoneActions.appendChild(backBtn);
       }
@@ -1433,6 +1455,7 @@
           nextBtn.type = "button";
           nextBtn.className = "btn secondary";
           nextBtn.textContent = `अगला: ${next.title}`;
+          appendShortcutHint(nextBtn, "N");
           nextBtn.onclick = () => startConversation(next.id);
           el.convDoneActions.appendChild(nextBtn);
         }
@@ -1798,30 +1821,39 @@
     el.convOverride.addEventListener("click", overrideConversationAnswer);
 
     document.addEventListener("keydown", e => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const key = e.key.toLowerCase();
       if (state.mode === "conversation") {
-        if (state.conv.done) return;
+        if (state.conv.done) {
+          if (clickShortcut(el.convDoneActions, key)) e.preventDefault();
+          return;
+        }
         if (e.key === "Escape") {
           e.preventDefault();
           skipConversationTurn();
-        } else if (e.key === "s" && document.activeElement !== el.convInput) {
+        } else if (key === "s" && document.activeElement !== el.convInput) {
           e.preventDefault();
           skipConversationTurn();
-        } else if ((e.key === "b" || e.key === "B") && document.activeElement !== el.convInput) {
+        } else if (key === "b" && document.activeElement !== el.convInput) {
           e.preventDefault();
           goBackConversation();
-        } else if (e.key === "o" && !el.convOverride.classList.contains("hidden") && document.activeElement !== el.convInput) {
+        } else if (key === "o" && !el.convOverride.classList.contains("hidden") && document.activeElement !== el.convInput) {
           e.preventDefault();
           overrideConversationAnswer();
         }
         return;
       }
-      if (e.key === "s" && !el.skip.classList.contains("hidden") && document.activeElement !== el.input) {
+      if (!el.done.classList.contains("hidden")) {
+        if (clickShortcut(el.done, key)) e.preventDefault();
+        return;
+      }
+      if (key === "s" && !el.skip.classList.contains("hidden") && document.activeElement !== el.input) {
         e.preventDefault();
         skipCard();
       } else if (e.key === "Escape" && !el.skip.classList.contains("hidden") && document.activeElement !== el.input) {
         e.preventDefault();
         skipCard();
-      } else if (e.key === "o" && !el.override.classList.contains("hidden") && document.activeElement !== el.input) {
+      } else if (key === "o" && !el.override.classList.contains("hidden") && document.activeElement !== el.input) {
         e.preventDefault();
         overrideCard();
       } else if (e.key === "Enter" && !el.next.classList.contains("hidden")) {
