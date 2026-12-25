@@ -71,6 +71,10 @@ python3 serve.py 8000
 
 Then open http://localhost:8000/flashcards.html.
 
+### Words menu
+
+The **Words** tab shows every word in the currently selected vocab list with its saved accuracy percentage (`—` until attempted) and flag button. Select individual words with checkboxes, use **Select all**, **Select flagged**, or **Clear**, then press **Practice selected (n)** to start a fresh flashcard session containing only those words (or **Practice flagged (n)** to drill flagged words). Percentages come from server `/api/stats` when Flask is running, or from the local `localStorage` DB fallback otherwise.
+
 At the end of a browser session, each card in the per-card list has a flag button (⚑). Flagged cards are saved in `localStorage` and you can start another round with **Review flagged**, **Retry missed**, or **Review flagged + missed**. End-screen buttons also have keyboard shortcuts: `R` Start over, `M` Retry missed, `F` Review flagged, `C` Review flagged + missed (conversation done: `R` restart, `B` previous question, `N` next scenario).
 
 ## Conversation simulator

@@ -179,7 +179,26 @@
         return await getJson("/api/stats");
       } catch {}
     }
-    return [];
+    const db = flashcardsDB.loadDB();
+    const rows = [];
+    for (const [key, card] of Object.entries(db.cards || {})) {
+      const parts = key.split(" | ");
+      if (parts.length < 2) continue;
+      const hindi = parts[0];
+      const english = parts.slice(1).join(" | ");
+      for (const direction of ["hi-en", "en-hi"]) {
+        const rec = card[direction];
+        if (!rec || !rec.attempts) continue;
+        rows.push({
+          hindi,
+          english,
+          dir: direction,
+          correct: rec.correct || 0,
+          total: rec.attempts || 0,
+        });
+      }
+    }
+    return rows;
   }
 
   global.flashcardsAPI = {

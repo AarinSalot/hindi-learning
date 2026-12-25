@@ -272,6 +272,93 @@
 
     .done-actions { margin-top: 1.5rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
 
+    button.btn:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+
+    /* Words menu */
+    .words-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .words-summary { color: var(--muted); font-size: 0.78rem; text-align: right; white-space: nowrap; }
+    .words-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .words-toolbar .btn, .words-actions .btn { padding: 0.5rem 0.75rem; font-size: 0.82rem; }
+    .words-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      max-height: 52vh;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+    }
+    .word-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: #334155;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 0.55rem 0.7rem;
+    }
+    .word-row.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .word-check {
+      width: 1.05rem;
+      height: 1.05rem;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .word-text { flex: 1; min-width: 0; }
+    .word-hindi {
+      font-family: "Noto Sans Devanagari", "Inter", sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      word-break: break-word;
+    }
+    .word-english { color: var(--muted); font-size: 0.78rem; word-break: break-word; }
+    .word-acc {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      font-size: 0.72rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .word-pct { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+    .word-acc.good .word-pct { color: var(--correct); }
+    .word-acc.mid .word-pct { color: #fbbf24; }
+    .word-acc.bad .word-pct { color: var(--wrong); }
+    .word-flag {
+      flex-shrink: 0;
+      background: transparent;
+      border: 1px solid #475569;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 0.3rem 0.5rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .word-flag:hover { color: var(--accent); border-color: var(--accent); }
+    .word-flag.active {
+      color: #fbbf24;
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+    }
+    .words-actions {
+      margin-top: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
     /* Conversation simulator */
     .scenario-head {
       display: flex;
@@ -392,6 +479,7 @@
         <div class="switch" id="mode-switch" aria-label="App mode">
           <button type="button" data-mode="flashcards" class="active">Flashcards</button>
           <button type="button" data-mode="conversation">Conversation</button>
+          <button type="button" data-mode="words">Words</button>
         </div>
       </div>
       <div class="header-controls">
@@ -475,12 +563,32 @@
         <div class="done-actions" id="conv-done-actions"></div>
       </div>
     </div>
+
+    <div id="words" class="hidden">
+      <div class="words-head">
+        <div>
+          <div class="scenario-title">Words</div>
+          <div class="scenario-desc" id="words-subtitle"></div>
+        </div>
+        <div class="words-summary" id="words-summary"></div>
+      </div>
+      <div class="words-toolbar">
+        <button type="button" class="btn secondary" id="words-select-all">Select all</button>
+        <button type="button" class="btn secondary" id="words-select-flagged">Select flagged</button>
+        <button type="button" class="btn secondary" id="words-clear">Clear</button>
+      </div>
+      <div class="words-list" id="words-list"></div>
+      <div class="words-actions">
+        <button type="button" class="btn" id="words-practice-selected" disabled>Practice selected (0)</button>
+        <button type="button" class="btn secondary" id="words-practice-flagged" disabled>Practice flagged (0)</button>
+      </div>
+    </div>
   </div>
 
-  <script src="flashcards-core.js?v=19"></script>
-  <script src="flashcards-db.js?v=19"></script>
-  <script src="flashcards-api.js?v=19"></script>
-  <script src="conversation-data.js?v=19"></script>
+  <script src="flashcards-core.js?v=20"></script>
+  <script src="flashcards-db.js?v=20"></script>
+  <script src="flashcards-api.js?v=20"></script>
+  <script src="conversation-data.js?v=20"></script>
   <script>
     const VOCAB_DIR = "vocab/";
     const SLOW_THRESHOLD_MS = 3000;
@@ -543,6 +651,7 @@
         selectedList: state.selectedList,
         selectedScenario: state.selectedScenario,
         lastFlashView: state.lastFlashView,
+        wordSelection: Array.from(state.wordSelection),
         flash: null,
         conv: null
       };
@@ -596,6 +705,8 @@
       availableLists: [],
       mode: "flashcards",
       lastFlashView: "quiz",
+      wordSelection: new Set(),
+      wordStats: {},
       scenarios: [],
       selectedScenario: "",
       conv: {
@@ -659,7 +770,16 @@
       convFinalScore: document.getElementById("conv-final-score"),
       convSummary: document.getElementById("conv-summary"),
       convAi: document.getElementById("conv-ai"),
-      convDoneActions: document.getElementById("conv-done-actions")
+      convDoneActions: document.getElementById("conv-done-actions"),
+      words: document.getElementById("words"),
+      wordsSubtitle: document.getElementById("words-subtitle"),
+      wordsSummary: document.getElementById("words-summary"),
+      wordsList: document.getElementById("words-list"),
+      wordsSelectAll: document.getElementById("words-select-all"),
+      wordsSelectFlagged: document.getElementById("words-select-flagged"),
+      wordsClear: document.getElementById("words-clear"),
+      wordsPracticeSelected: document.getElementById("words-practice-selected"),
+      wordsPracticeFlagged: document.getElementById("words-practice-flagged")
     };
 
     const SHORTCUTS = {
@@ -715,6 +835,7 @@
       state.slowCards = [];
       state.correct = 0;
       state.stats = [];
+      state.wordSelection = new Set();
       saveAppState();
       loadCards();
     });
@@ -737,6 +858,8 @@
         const saved = pendingRestore;
         pendingRestore = null;
         restoreAfterLoad(saved);
+      } else if (state.mode === "words") {
+        renderWordsView();
       } else {
         startSession();
       }
@@ -1692,11 +1815,12 @@
 
     function updateModeChrome() {
       const isConv = state.mode === "conversation";
+      const isWords = state.mode === "words";
       el.modeSwitch.querySelectorAll("button").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.mode === state.mode);
       });
       el.listSelect.classList.toggle("hidden", isConv);
-      el.dirSwitch.classList.toggle("hidden", isConv);
+      el.dirSwitch.classList.toggle("hidden", isConv || isWords);
       el.scenarioSelect.classList.toggle("hidden", !isConv);
     }
 
@@ -1715,11 +1839,20 @@
         el.loading.classList.add("hidden");
         el.quiz.classList.add("hidden");
         el.done.classList.add("hidden");
+        el.words.classList.add("hidden");
         el.conversation.classList.remove("hidden");
         const restored = saved && saved.conv ? restoreConversation(saved.conv) : false;
         if (!restored) startConversation(state.selectedScenario);
+      } else if (state.mode === "words") {
+        el.loading.classList.add("hidden");
+        el.quiz.classList.add("hidden");
+        el.done.classList.add("hidden");
+        el.conversation.classList.add("hidden");
+        el.words.classList.remove("hidden");
+        renderWordsView();
       } else {
         el.conversation.classList.add("hidden");
+        el.words.classList.add("hidden");
         el.loading.classList.add("hidden");
         if (state.deck.length) {
           if (state.index >= state.deck.length) {
@@ -1745,20 +1878,31 @@
       state.mode = mode;
       updateModeChrome();
       const isConv = mode === "conversation";
+      const isWords = mode === "words";
 
       if (isConv) {
         pauseActiveTimer();
         el.quiz.classList.add("hidden");
         el.done.classList.add("hidden");
         el.loading.classList.add("hidden");
+        el.words.classList.add("hidden");
         el.conversation.classList.remove("hidden");
         if (!state.conv.scenario) {
           startConversation(state.selectedScenario);
         } else if (!state.conv.done && !el.convForm.classList.contains("hidden")) {
           el.convInput.focus();
         }
+      } else if (isWords) {
+        pauseActiveTimer();
+        el.quiz.classList.add("hidden");
+        el.done.classList.add("hidden");
+        el.loading.classList.add("hidden");
+        el.conversation.classList.add("hidden");
+        el.words.classList.remove("hidden");
+        renderWordsView();
       } else {
         el.conversation.classList.add("hidden");
+        el.words.classList.add("hidden");
         if (state.deck.length) {
           if (state.lastFlashView === "done" || state.index >= state.deck.length) {
             el.quiz.classList.add("hidden");
@@ -1776,6 +1920,199 @@
       }
       saveAppState();
     }
+
+    async function renderWordsView() {
+      if (!state.allCards.length) return;
+      let stats = [];
+      try {
+        stats = await flashcardsAPI.stats();
+      } catch {
+        stats = [];
+      }
+      if (state.mode !== "words") return;
+      const map = {};
+      for (const row of stats || []) {
+        if (!row || !row.hindi || !row.english) continue;
+        const key = `${String(row.hindi).trim()} | ${String(row.english).trim()}`;
+        const rec = map[key] || (map[key] = { correct: 0, total: 0 });
+        rec.correct += Number(row.correct) || 0;
+        rec.total += Number(row.total) || 0;
+      }
+      state.wordStats = map;
+      renderWordsList();
+    }
+
+    function renderWordsList() {
+      const cards = state.allCards || [];
+      const visibleKeys = new Set(cards.map(flagKey));
+      state.wordSelection = new Set(
+        Array.from(state.wordSelection).filter(key => visibleKeys.has(key))
+      );
+      const listName = state.selectedList ? state.selectedList.replace(/\.txt$/, "") : "All lists";
+      el.wordsSubtitle.textContent = `${listName} · ${cards.length} words`;
+      el.wordsList.innerHTML = "";
+      const fragment = document.createDocumentFragment();
+      cards.forEach((card, idx) => {
+        const key = flagKey(card);
+        const stat = (state.wordStats && state.wordStats[key]) || { correct: 0, total: 0 };
+        const pctValue = stat.total ? Math.round((100 * stat.correct) / stat.total) : null;
+        const row = document.createElement("div");
+        row.className = "word-row";
+        row.dataset.idx = String(idx);
+
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.className = "word-check";
+        check.dataset.idx = String(idx);
+        check.checked = state.wordSelection.has(key);
+        check.setAttribute("aria-label", `Select ${card[0]}`);
+
+        const text = document.createElement("div");
+        text.className = "word-text";
+        const hi = document.createElement("div");
+        hi.className = "word-hindi";
+        hi.textContent = card[0];
+        const en = document.createElement("div");
+        en.className = "word-english";
+        en.textContent = card[1];
+        text.appendChild(hi);
+        text.appendChild(en);
+
+        const acc = document.createElement("div");
+        acc.className = "word-acc";
+        if (pctValue !== null) {
+          acc.classList.add(pctValue >= 80 ? "good" : pctValue >= 50 ? "mid" : "bad");
+        }
+        const pctEl = document.createElement("span");
+        pctEl.className = "word-pct";
+        pctEl.textContent = pctValue === null ? "—" : `${pctValue}%`;
+        const countEl = document.createElement("span");
+        countEl.className = "word-count";
+        countEl.textContent = stat.total ? `${stat.correct}/${stat.total}` : "new";
+        acc.appendChild(pctEl);
+        acc.appendChild(countEl);
+
+        const flag = document.createElement("button");
+        flag.type = "button";
+        flag.className = "word-flag" + (state.flags[key] ? " active" : "");
+        flag.dataset.idx = String(idx);
+        const flagLabel = state.flags[key] ? "Unflag word" : "Flag word";
+        flag.title = flagLabel;
+        flag.setAttribute("aria-label", flagLabel);
+        flag.textContent = "⚑";
+
+        row.classList.toggle("selected", check.checked);
+        row.appendChild(check);
+        row.appendChild(text);
+        row.appendChild(acc);
+        row.appendChild(flag);
+        fragment.appendChild(row);
+      });
+      el.wordsList.appendChild(fragment);
+      updateWordsActions();
+    }
+
+    function currentSelectedWordCards() {
+      const cards = state.allCards || [];
+      return uniqueCards(cards.filter(card => state.wordSelection.has(flagKey(card))));
+    }
+
+    function currentFlaggedWordCards() {
+      const cards = state.allCards || [];
+      return uniqueCards(cards.filter(card => !!state.flags[flagKey(card)]));
+    }
+
+    function updateWordsActions() {
+      const cards = state.allCards || [];
+      const selectedCount = cards.filter(card => state.wordSelection.has(flagKey(card))).length;
+      const flaggedCount = cards.filter(card => !!state.flags[flagKey(card)]).length;
+      el.wordsPracticeSelected.disabled = selectedCount === 0;
+      el.wordsPracticeSelected.textContent = `Practice selected (${selectedCount})`;
+      el.wordsPracticeFlagged.disabled = flaggedCount === 0;
+      el.wordsPracticeFlagged.textContent = `Practice flagged (${flaggedCount})`;
+      el.wordsClear.disabled = state.wordSelection.size === 0;
+      el.wordsSummary.textContent = `Flagged: ${flaggedCount} · Selected: ${selectedCount}`;
+    }
+
+    function syncWordCheckboxes() {
+      el.wordsList.querySelectorAll(".word-check").forEach(check => {
+        const card = (state.allCards || [])[Number(check.dataset.idx)];
+        const checked = !!card && state.wordSelection.has(flagKey(card));
+        check.checked = checked;
+        const row = check.closest(".word-row");
+        if (row) row.classList.toggle("selected", checked);
+      });
+      updateWordsActions();
+    }
+
+    function practiceCardList(cards) {
+      if (!cards || !cards.length) return;
+      state.mode = "flashcards";
+      updateModeChrome();
+      el.conversation.classList.add("hidden");
+      el.words.classList.add("hidden");
+      el.loading.classList.add("hidden");
+      el.done.classList.add("hidden");
+      el.quiz.classList.remove("hidden");
+      startSession(cards);
+    }
+
+    el.wordsList.addEventListener("change", e => {
+      const check = e.target.closest(".word-check");
+      if (!check) return;
+      const idx = Number(check.dataset.idx);
+      const card = (state.allCards || [])[idx];
+      if (!card) return;
+      const key = flagKey(card);
+      if (check.checked) state.wordSelection.add(key);
+      else state.wordSelection.delete(key);
+      const row = check.closest(".word-row");
+      if (row) row.classList.toggle("selected", check.checked);
+      updateWordsActions();
+      saveAppState();
+    });
+
+    el.wordsList.addEventListener("click", e => {
+      const btn = e.target.closest(".word-flag");
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const card = (state.allCards || [])[idx];
+      if (!card) return;
+      const key = flagKey(card);
+      if (state.flags[key]) delete state.flags[key];
+      else state.flags[key] = true;
+      saveFlags(state.flags);
+      btn.classList.toggle("active", !!state.flags[key]);
+      const label = state.flags[key] ? "Unflag word" : "Flag word";
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
+      updateWordsActions();
+    });
+
+    el.wordsSelectAll.addEventListener("click", () => {
+      for (const card of state.allCards || []) state.wordSelection.add(flagKey(card));
+      syncWordCheckboxes();
+      saveAppState();
+    });
+
+    el.wordsSelectFlagged.addEventListener("click", () => {
+      state.wordSelection = new Set();
+      for (const card of state.allCards || []) {
+        const key = flagKey(card);
+        if (state.flags[key]) state.wordSelection.add(key);
+      }
+      syncWordCheckboxes();
+      saveAppState();
+    });
+
+    el.wordsClear.addEventListener("click", () => {
+      state.wordSelection = new Set();
+      syncWordCheckboxes();
+      saveAppState();
+    });
+
+    el.wordsPracticeSelected.addEventListener("click", () => practiceCardList(currentSelectedWordCards()));
+    el.wordsPracticeFlagged.addEventListener("click", () => practiceCardList(currentFlaggedWordCards()));
 
     el.stats.addEventListener("click", e => {
       const btn = e.target.closest(".card-flag");
@@ -1869,8 +2206,11 @@
         state.selectedList = typeof saved.selectedList === "string" ? saved.selectedList : "";
         state.selectedScenario =
           typeof saved.selectedScenario === "string" ? saved.selectedScenario : "";
-        state.mode = saved.mode === "conversation" ? "conversation" : "flashcards";
+        state.mode = ["conversation", "words"].includes(saved.mode) ? saved.mode : "flashcards";
         state.lastFlashView = saved.lastFlashView === "done" ? "done" : "quiz";
+        state.wordSelection = new Set(
+          Array.isArray(saved.wordSelection) ? saved.wordSelection : []
+        );
         pendingRestore = saved;
       }
       populateScenarioSelect();

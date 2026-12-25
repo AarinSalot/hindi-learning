@@ -130,6 +130,11 @@ assert.ok(html.includes("id=\"conv-back\""));
 assert.ok(html.includes("goBackConversation"));
 assert.ok(html.includes("appendShortcutHint"));
 assert.ok(html.includes("data-shortcut"));
+assert.ok(html.includes('data-mode="words"'));
+assert.ok(html.includes('id="words"'));
+assert.ok(html.includes('id="words-list"'));
+assert.ok(html.includes("practiceCardList"));
+assert.ok(html.includes("renderWordsView"));
 assert.ok(html.includes("/api/conversation-feedback"));
 assert.ok(html.includes("AI सुझाव"));
 assert.ok(html.includes("hindi-flashcards-state-v1"));
@@ -196,4 +201,22 @@ for (const answer of ["आप से मिलकर ख़ुशी हुई",
   assert.ok(byeSet.has(normalize(answer)), `expected to accept: ${answer}`);
 }
 
-console.log("All frontend core tests passed.");
+// Local-stats fallback for the Words menu
+(async () => {
+  const store = {};
+  global.localStorage = {
+    getItem: (k) => (k in store ? store[k] : null),
+    setItem: (k, v) => { store[k] = String(v); },
+  };
+  require("../flashcards-db.js");
+  require("../flashcards-api.js");
+  const db = flashcardsDB.loadDB();
+  flashcardsDB.recordAttempt(db, "नमस्ते", "Hello (n.)", "hi-en", true);
+  flashcardsDB.recordAttempt(db, "नमस्ते", "Hello (n.)", "hi-en", false);
+  flashcardsDB.recordAttempt(db, "नमस्ते", "Hello (n.)", "en-hi", true);
+  const rows = await flashcardsAPI.stats();
+  assert.strictEqual(rows.length, 2);
+  const total = rows.reduce((acc, r) => ({ correct: acc.correct + r.correct, total: acc.total + r.total }), { correct: 0, total: 0 });
+  assert.deepStrictEqual(total, { correct: 2, total: 3 });
+  console.log("All frontend core tests passed.");
+})();
