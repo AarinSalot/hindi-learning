@@ -460,6 +460,7 @@
         <div class="controls" id="conv-controls">
           <span class="score" id="conv-score"></span>
           <div class="action-btns">
+            <button type="button" class="btn secondary hidden" id="conv-back">पीछे <span class="kbd-hint">B</span></button>
             <button type="button" class="btn secondary" id="conv-skip">छोड़ें <span class="kbd-hint">S</span></button>
             <button type="button" class="btn secondary hidden" id="conv-override">यह सही है <span class="kbd-hint">O</span></button>
           </div>
@@ -476,10 +477,10 @@
     </div>
   </div>
 
-  <script src="flashcards-core.js?v=17"></script>
-  <script src="flashcards-db.js?v=17"></script>
-  <script src="flashcards-api.js?v=17"></script>
-  <script src="conversation-data.js?v=17"></script>
+  <script src="flashcards-core.js?v=18"></script>
+  <script src="flashcards-db.js?v=18"></script>
+  <script src="flashcards-api.js?v=18"></script>
+  <script src="conversation-data.js?v=18"></script>
   <script>
     const VOCAB_DIR = "vocab/";
     const SLOW_THRESHOLD_MS = 3000;
@@ -568,7 +569,8 @@
           done: state.conv.done,
           chat: state.conv.chat,
           aiFeedback: state.conv.aiFeedback,
-          aiError: state.conv.aiError
+          aiError: state.conv.aiError,
+          history: state.conv.history || []
         };
       }
       try {
@@ -608,7 +610,8 @@
         done: false,
         chat: [],
         aiFeedback: null,
-        aiError: null
+        aiError: null,
+        history: []
       }
     };
 
@@ -645,6 +648,7 @@
       convHint: document.getElementById("conv-hint"),
       convFeedback: document.getElementById("conv-feedback"),
       convScore: document.getElementById("conv-score"),
+      convBack: document.getElementById("conv-back"),
       convSkip: document.getElementById("conv-skip"),
       convOverride: document.getElementById("conv-override"),
       convControls: document.getElementById("conv-controls"),
@@ -1142,7 +1146,8 @@
         done: false,
         chat: [],
         aiFeedback: null,
-        aiError: null
+        aiError: null,
+        history: []
       };
       el.chat.innerHTML = "";
       el.convAi.innerHTML = "";
@@ -1206,7 +1211,68 @@
       el.convOverride.classList.add("hidden");
       updateConvHint(turn);
       updateConversationScore();
+      updateConvBackButton();
       el.convInput.focus();
+    }
+
+    function updateConvBackButton() {
+      const canBack = !!(
+        state.conv.history &&
+        state.conv.history.length &&
+        !state.conv.done
+      );
+      el.convBack.classList.toggle("hidden", !canBack);
+    }
+
+    function conversationSnapshot() {
+      return {
+        turnIndex: state.conv.turnIndex,
+        correct: state.conv.correct,
+        answered: state.conv.answered,
+        missed: state.conv.missed.map(m => ({ ...m })),
+        transcript: state.conv.transcript.map(t => ({ ...t })),
+        vars: { ...state.conv.vars },
+        chat: state.conv.chat.map(c => ({ ...c }))
+      };
+    }
+
+    function goBackConversation() {
+      if (!state.conv.scenario || !state.conv.history || !state.conv.history.length) return;
+      const snap = state.conv.history.pop();
+      state.conv.turnIndex = snap.turnIndex;
+      state.conv.correct = snap.correct;
+      state.conv.answered = snap.answered;
+      state.conv.missed = snap.missed;
+      state.conv.transcript = snap.transcript;
+      state.conv.vars = snap.vars;
+      state.conv.chat = snap.chat;
+      state.conv.wrongAttempts = 0;
+      state.conv.done = false;
+      state.conv.aiFeedback = null;
+      state.conv.aiError = null;
+
+      el.convAi.innerHTML = "";
+      el.convDone.classList.add("hidden");
+      el.chat.innerHTML = "";
+      for (const entry of state.conv.chat) {
+        if (entry && entry.role === "user") renderUserBubble(entry.text || "", !!entry.skipped);
+        else if (entry) renderBotBubble(entry.text || "");
+      }
+      el.convFeedback.textContent = "";
+      el.convFeedback.className = "feedback";
+      el.convOverride.classList.add("hidden");
+      el.convForm.classList.remove("hidden");
+      el.convControls.classList.remove("hidden");
+      el.convCheck.classList.remove("hidden");
+      el.convSkip.classList.remove("hidden");
+      el.convInput.disabled = false;
+      el.convInput.value = "";
+      const turn = currentConversationTurn();
+      if (turn) updateConvHint(turn);
+      updateConversationScore();
+      updateConvBackButton();
+      el.convInput.focus();
+      saveAppState();
     }
 
     function captureConversationVars(turn, answer) {
@@ -1217,6 +1283,7 @@
     }
 
     function applyConversationAnswer(turn, answer, overridden) {
+      state.conv.history.push(conversationSnapshot());
       appendUserMessage(answer, false);
       captureConversationVars(turn, answer);
       state.conv.correct++;
@@ -1278,6 +1345,7 @@
       const turn = currentConversationTurn();
       if (!turn || turn.final) return;
       const model = turn.expected || "";
+      state.conv.history.push(conversationSnapshot());
       appendUserMessage(`छोड़ा${model ? ` — सही जवाब: ${model}` : ""}`, true);
       state.conv.missed.push({ bot: turn.bot, expected: turn.expected });
       state.conv.transcript.push({
@@ -1348,6 +1416,15 @@
       againBtn.onclick = () => startConversation(sc.id);
       el.convDoneActions.appendChild(againBtn);
 
+      if (state.conv.history && state.conv.history.length) {
+        const backBtn = document.createElement("button");
+        backBtn.type = "button";
+        backBtn.className = "btn secondary";
+        backBtn.textContent = "पिछला प्रश्न";
+        backBtn.onclick = () => goBackConversation();
+        el.convDoneActions.appendChild(backBtn);
+      }
+
       if (state.scenarios.length > 1) {
         const idx = state.scenarios.findIndex(s => s.id === sc.id);
         const next = state.scenarios[(idx + 1) % state.scenarios.length];
@@ -1398,7 +1475,8 @@
         done: !!savedConv.done,
         chat: Array.isArray(savedConv.chat) ? savedConv.chat : [],
         aiFeedback: savedConv.aiFeedback || null,
-        aiError: savedConv.aiError || null
+        aiError: savedConv.aiError || null,
+        history: Array.isArray(savedConv.history) ? savedConv.history : []
       };
       el.chat.innerHTML = "";
       el.convAi.innerHTML = "";
@@ -1445,6 +1523,7 @@
       el.convInput.value = "";
       updateConvHint(turn);
       updateConversationScore();
+      updateConvBackButton();
       return true;
     }
 
@@ -1714,6 +1793,7 @@
     });
 
     el.convForm.addEventListener("submit", submitConversationAnswer);
+    el.convBack.addEventListener("click", goBackConversation);
     el.convSkip.addEventListener("click", skipConversationTurn);
     el.convOverride.addEventListener("click", overrideConversationAnswer);
 
@@ -1726,6 +1806,9 @@
         } else if (e.key === "s" && document.activeElement !== el.convInput) {
           e.preventDefault();
           skipConversationTurn();
+        } else if ((e.key === "b" || e.key === "B") && document.activeElement !== el.convInput) {
+          e.preventDefault();
+          goBackConversation();
         } else if (e.key === "o" && !el.convOverride.classList.contains("hidden") && document.activeElement !== el.convInput) {
           e.preventDefault();
           overrideConversationAnswer();

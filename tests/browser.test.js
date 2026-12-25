@@ -126,6 +126,8 @@ assert.ok(html.includes("conversation-data.js"));
 assert.ok(html.includes("id=\"mode-switch\""));
 assert.ok(html.includes("id=\"conversation\""));
 assert.ok(html.includes("id=\"conv-ai\""));
+assert.ok(html.includes("id=\"conv-back\""));
+assert.ok(html.includes("goBackConversation"));
 assert.ok(html.includes("/api/conversation-feedback"));
 assert.ok(html.includes("AI सुझाव"));
 assert.ok(html.includes("hindi-flashcards-state-v1"));
