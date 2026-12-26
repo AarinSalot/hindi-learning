@@ -317,6 +317,55 @@
       border-radius: 999px;
       transition: width 0.2s ease;
     }
+    .words-dropzone {
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      padding: 0.65rem 0.75rem;
+      margin-bottom: 0.75rem;
+      background: rgba(15, 23, 42, 0.35);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .words-dropzone.drag-over {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .dropzone-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+    }
+    .dropzone-title {
+      color: var(--text);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .dropzone-hint { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+    .dropzone-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .word-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #334155;
+      border: 1px solid #475569;
+      border-radius: 999px;
+      padding: 0.25rem 0.55rem;
+      font-family: "Noto Sans Devanagari", "Inter", sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .chip-remove {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+      padding: 0;
+    }
+    .chip-remove:hover { color: var(--wrong); }
     .words-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -335,11 +384,24 @@
     .word-row {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.55rem;
       background: #334155;
       border: 1px solid transparent;
       border-radius: 10px;
       padding: 0.55rem 0.7rem;
+      cursor: grab;
+      transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    .word-row:active { cursor: grabbing; }
+    .word-row.dragging { opacity: 0.45; }
+    .word-drag {
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1;
+      flex-shrink: 0;
+      letter-spacing: -2px;
+      user-select: none;
+      -webkit-user-select: none;
     }
     .word-row.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
     .word-check {
@@ -629,6 +691,13 @@
         </div>
       </div>
       <div class="words-progress"><div class="words-progress-fill" id="words-progress-fill"></div></div>
+      <div class="words-dropzone" id="words-dropzone">
+        <div class="dropzone-head">
+          <span class="dropzone-title">Practice deck <span id="words-drop-count">0</span></span>
+        </div>
+        <div class="dropzone-hint" id="words-drop-hint">Drag words here to build a mixed practice set — or tap a word / tick its checkbox.</div>
+        <div class="dropzone-chips" id="words-drop-chips"></div>
+      </div>
       <div class="words-toolbar">
         <button type="button" class="btn secondary" id="words-mix-toggle">Mix failed + flagged</button>
         <button type="button" class="btn secondary" id="words-select-all">Select all</button>
@@ -644,10 +713,10 @@
     </div>
   </div>
 
-  <script src="flashcards-core.js?v=22"></script>
-  <script src="flashcards-db.js?v=22"></script>
-  <script src="flashcards-api.js?v=22"></script>
-  <script src="conversation-data.js?v=22"></script>
+  <script src="flashcards-core.js?v=23"></script>
+  <script src="flashcards-db.js?v=23"></script>
+  <script src="flashcards-api.js?v=23"></script>
+  <script src="conversation-data.js?v=23"></script>
   <script>
     const VOCAB_DIR = "vocab/";
     const SLOW_THRESHOLD_MS = 3000;
@@ -770,6 +839,8 @@
       wordsCards: [],
       allWordsCards: [],
       wordsMixMode: false,
+      draggedWordKey: null,
+      lastDragEndAt: 0,
       scenarios: [],
       selectedScenario: "",
       conv: {
@@ -850,7 +921,11 @@
       wordsStatMastered: document.getElementById("words-stat-mastered"),
       wordsStatFailed: document.getElementById("words-stat-failed"),
       wordsStatFlagged: document.getElementById("words-stat-flagged"),
-      wordsProgressFill: document.getElementById("words-progress-fill")
+      wordsProgressFill: document.getElementById("words-progress-fill"),
+      wordsDropzone: document.getElementById("words-dropzone"),
+      wordsDropCount: document.getElementById("words-drop-count"),
+      wordsDropHint: document.getElementById("words-drop-hint"),
+      wordsDropChips: document.getElementById("words-drop-chips")
     };
 
     const SHORTCUTS = {
@@ -2062,6 +2137,7 @@
           : "No words in this list.";
         el.wordsList.appendChild(empty);
         updateWordsStats(cards);
+        renderWordChips();
         updateWordsActions();
         return;
       }
@@ -2074,6 +2150,13 @@
         const row = document.createElement("div");
         row.className = "word-row";
         row.dataset.idx = String(idx);
+        row.draggable = true;
+        row.title = "Drag into the practice deck (or tap to select)";
+
+        const dragHandle = document.createElement("span");
+        dragHandle.className = "word-drag";
+        dragHandle.textContent = "⋮⋮";
+        dragHandle.setAttribute("aria-hidden", "true");
 
         const check = document.createElement("input");
         check.type = "checkbox";
@@ -2117,6 +2200,7 @@
         flag.textContent = "⚑";
 
         row.classList.toggle("selected", check.checked);
+        row.appendChild(dragHandle);
         row.appendChild(check);
         row.appendChild(text);
         row.appendChild(acc);
@@ -2125,7 +2209,40 @@
       });
       el.wordsList.appendChild(fragment);
       updateWordsStats(cards);
+      renderWordChips();
       updateWordsActions();
+    }
+
+    function renderWordChips() {
+      const cards = state.wordsCards || [];
+      const seen = new Set();
+      const selected = [];
+      for (const card of cards) {
+        const key = flagKey(card);
+        if (!state.wordSelection.has(key) || seen.has(key)) continue;
+        seen.add(key);
+        selected.push(card);
+      }
+      el.wordsDropChips.innerHTML = "";
+      el.wordsDropCount.textContent = String(selected.length);
+      el.wordsDropHint.classList.toggle("hidden", selected.length > 0);
+      for (const card of selected) {
+        const key = flagKey(card);
+        const chip = document.createElement("span");
+        chip.className = "word-chip";
+        chip.title = `${card[0]} — ${card[1]}`;
+        const text = document.createElement("span");
+        text.textContent = card[0];
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "chip-remove";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", `Remove ${card[0]}`);
+        remove.dataset.key = key;
+        chip.appendChild(text);
+        chip.appendChild(remove);
+        el.wordsDropChips.appendChild(chip);
+      }
     }
 
     function updateWordsStats(cards) {
@@ -2201,6 +2318,7 @@
         const row = check.closest(".word-row");
         if (row) row.classList.toggle("selected", checked);
       });
+      renderWordChips();
       updateWordsActions();
     }
 
@@ -2233,19 +2351,96 @@
 
     el.wordsList.addEventListener("click", e => {
       const btn = e.target.closest(".word-flag");
-      if (!btn) return;
-      const idx = Number(btn.dataset.idx);
-      const card = (state.wordsCards || [])[idx];
+      if (btn) {
+        const idx = Number(btn.dataset.idx);
+        const card = (state.wordsCards || [])[idx];
+        if (!card) return;
+        const key = flagKey(card);
+        if (state.flags[key]) delete state.flags[key];
+        else state.flags[key] = true;
+        saveFlags(state.flags);
+        btn.classList.toggle("active", !!state.flags[key]);
+        const label = state.flags[key] ? "Unflag word" : "Flag word";
+        btn.title = label;
+        btn.setAttribute("aria-label", label);
+        updateWordsActions();
+        return;
+      }
+      if (e.target.closest("button, input")) return;
+      if (Date.now() - (state.lastDragEndAt || 0) < 300) return;
+      const row = e.target.closest(".word-row");
+      if (!row) return;
+      const card = (state.wordsCards || [])[Number(row.dataset.idx)];
       if (!card) return;
       const key = flagKey(card);
-      if (state.flags[key]) delete state.flags[key];
-      else state.flags[key] = true;
-      saveFlags(state.flags);
-      btn.classList.toggle("active", !!state.flags[key]);
-      const label = state.flags[key] ? "Unflag word" : "Flag word";
-      btn.title = label;
-      btn.setAttribute("aria-label", label);
-      updateWordsActions();
+      if (state.wordSelection.has(key)) state.wordSelection.delete(key);
+      else state.wordSelection.add(key);
+      syncWordCheckboxes();
+      saveAppState();
+    });
+
+    el.wordsDropChips.addEventListener("click", e => {
+      const btn = e.target.closest(".chip-remove");
+      if (!btn) return;
+      state.wordSelection.delete(btn.dataset.key);
+      syncWordCheckboxes();
+      saveAppState();
+    });
+
+    el.wordsList.addEventListener("dragstart", e => {
+      if (e.target.closest("button, input")) {
+        e.preventDefault();
+        return;
+      }
+      const row = e.target.closest(".word-row");
+      if (!row) return;
+      const card = (state.wordsCards || [])[Number(row.dataset.idx)];
+      if (!card) {
+        e.preventDefault();
+        return;
+      }
+      state.draggedWordKey = flagKey(card);
+      row.classList.add("dragging");
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "copy";
+        try {
+          e.dataTransfer.setData("text/plain", state.draggedWordKey);
+        } catch {}
+      }
+    });
+
+    el.wordsList.addEventListener("dragend", e => {
+      const row = e.target.closest(".word-row");
+      if (row) row.classList.remove("dragging");
+      state.draggedWordKey = null;
+      state.lastDragEndAt = Date.now();
+      el.wordsDropzone.classList.remove("drag-over");
+    });
+
+    el.wordsDropzone.addEventListener("dragover", e => {
+      if (!state.draggedWordKey) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+      el.wordsDropzone.classList.add("drag-over");
+    });
+
+    el.wordsDropzone.addEventListener("dragleave", e => {
+      if (!el.wordsDropzone.contains(e.relatedTarget)) {
+        el.wordsDropzone.classList.remove("drag-over");
+      }
+    });
+
+    el.wordsDropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      el.wordsDropzone.classList.remove("drag-over");
+      state.lastDragEndAt = Date.now();
+      const key = state.draggedWordKey || (e.dataTransfer && e.dataTransfer.getData("text/plain"));
+      if (!key) return;
+      const exists = (state.wordsCards || []).some(card => flagKey(card) === key);
+      if (!exists) return;
+      state.wordSelection.add(key);
+      syncWordCheckboxes();
+      saveAppState();
     });
 
     el.wordsMixToggle.addEventListener("click", () => {
