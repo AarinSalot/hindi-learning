@@ -7,5 +7,6 @@ flashcards-db.json
 log.jsonl
 .env
 .env.*
-.vercel
+.env*
 !.env.example
+.vercel
