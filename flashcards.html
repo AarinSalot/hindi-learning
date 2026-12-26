@@ -1399,22 +1399,38 @@
       const actions = document.createElement("div");
       actions.className = "done-actions";
 
-      const makeBtn = (label, handler, secondary = true, shortcut = "") => {
+      const makeBtn = (label, handler, secondary = true, shortcut = "", title = "") => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = secondary ? "btn secondary" : "btn";
         btn.textContent = label;
         appendShortcutHint(btn, shortcut);
+        if (title) btn.title = title;
         btn.onclick = handler;
         return btn;
       };
 
+      const currentBase = state.sessionBase && state.sessionBase.length ? state.sessionBase : state.allCards;
       actions.appendChild(makeBtn(
         "Start over",
-        () => startSession(state.sessionBase && state.sessionBase.length ? state.sessionBase : state.allCards, { custom: state.customPractice }),
+        () => startSession(currentBase, { custom: state.customPractice }),
         false,
-        "R"
+        "R",
+        "Restart the current practice set"
       ));
+
+      const baseKeys = new Set(currentBase.map(flagKey));
+      const wholeKeys = new Set((state.allCards || []).map(flagKey));
+      const isSubset = wholeKeys.size > 0 && [...baseKeys].every(key => wholeKeys.has(key)) && baseKeys.size < wholeKeys.size;
+      if (isSubset) {
+        actions.appendChild(makeBtn(
+          `Whole list (${state.allCards.length})`,
+          () => startSession(state.allCards),
+          true,
+          "W",
+          "Restart the full vocab list"
+        ));
+      }
 
       const missed = uniqueCards(state.wrong);
       const flagged = state.sessionCards.filter(card => state.flags[flagKey(card)]);

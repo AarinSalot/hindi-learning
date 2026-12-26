@@ -153,6 +153,7 @@ assert.ok(html.includes('id="match"'));
 assert.ok(html.includes("Drag & drop match"));
 assert.ok(html.includes("startMatch"));
 assert.ok(html.includes("attemptMatch"));
+assert.ok(html.includes("Whole list"));
 assert.ok(html.includes("/api/conversation-feedback"));
 assert.ok(html.includes("AI सुझाव"));
 assert.ok(html.includes("hindi-flashcards-state-v1"));
