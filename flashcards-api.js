@@ -12,7 +12,15 @@
   async function init() {
     try {
       const res = await fetch("/api/health", { cache: "no-store" });
-      api.server = res.ok;
+      if (res.ok) {
+        let data = {};
+        try {
+          data = await res.json();
+        } catch {}
+        api.server = data && data.ok !== false;
+      } else {
+        api.server = false;
+      }
     } catch {
       api.server = false;
     }

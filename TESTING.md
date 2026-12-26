@@ -88,12 +88,12 @@ pkill -f "PORT=5001 python3 server.py"
 - [ ] "Check" / Enter submits an answer.
 - [ ] Correct answers show green feedback with elapsed time.
 - [ ] Wrong answers show the correct answer and reveal "I was right" (`O`).
-- [ ] Skip (`Esc`, works while typing) and Next (`Enter`) work.
+- [ ] Skip (`Shift+Enter`, works while typing) and Next (`Enter`) work.
 - [ ] Done-screen shortcuts work: `R` Start over current set, `W` Whole list (for subset/custom sessions), `M` Retry missed, `F` Review flagged, `C` combined; conversation `R`/`B`/`N`.
 - [ ] Timer pauses when the tab loses focus or goes hidden.
 - [ ] No card appears twice in a row during a session.
 - [ ] End-of-session screen shows score, per-direction bars, per-card breakdown, and a retry button.
-- [ ] Hindi → English noun cards show the Noun gender MC first (input disabled until chosen); `M`/`F` shortcuts select gender and move focus to the answer input; Esc skips while typing; wrong gender marks missed with override hidden; English → Hindi and non-nouns hide it.
+- [ ] Hindi → English noun cards show the Noun gender MC first (input disabled until chosen); `M`/`F` shortcuts select gender and move focus to the answer input; Shift+Enter skips while typing; wrong gender marks missed with override hidden; English → Hindi and non-nouns hide it.
 - [ ] Flagging cards on the end screen enables Review flagged / Review flagged + missed buttons.
 - [ ] Words tab lists all words in the selected list with accuracy percentages, flags, checkboxes, seen/accuracy/mastered/failed/flagged stats; dragging/tapping words fills the Practice deck drop zone; Practice selected / Practice flagged / Mix failed + flagged work.
 - [ ] Custom practice shows the Custom practice banner, ← Words returns to Words with selection intact, and Start over / direction switch keep the same selected words.
@@ -103,6 +103,10 @@ pkill -f "PORT=5001 python3 server.py"
 - [ ] AI grading receives learned vocab context up to the scenario chapter (2.2 lists for 2.2 scenarios).
 - [ ] Refreshing restores mode, direction, selected list, flashcard progress, and active conversation state/AI suggestions.
 - [ ] Hard-refresh the browser (Cmd+Shift+R / Ctrl+F5) does not break loading.
+- [ ] Mobile (iPhone/iPad): no horizontal overflow; inputs don't zoom; tap fallbacks work for Words/Match; app installs from Safari Add to Home Screen.
+- [ ] PWA manifest/icons load, service worker registers (HTTPS/localhost), and app shell works offline after first load.
+- [ ] Production passcode flow: with `APP_PASSCODE` set, conversation AI asks for passcode, wrong passcode re-prompts, correct passcode returns suggestions; key never appears in frontend.
+- [ ] Vercel static mode: `/api/health` reports static, `/server.py` and `/tests/...` return 404, and localStorage mode works.
 
 ### Stats (`stats.py`)
 - [ ] After running the CLI, `python3 stats.py` shows overall and per-direction accuracy.

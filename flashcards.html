@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hindi Flashcards" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -121,7 +128,7 @@
     .card .label::selection {
       background: transparent;
     }
-    input[type="text"], input[type="text"]:focus {
+    input[type="text"], input[type="text"]:focus, input[type="password"], input[type="password"]:focus {
       -webkit-user-select: auto;
       user-select: auto;
     }
@@ -201,7 +208,7 @@
       gap: 0.75rem;
       margin-bottom: 0.75rem;
     }
-    input[type="text"] {
+    input[type="text"], input[type="password"] {
       flex: 1;
       font: inherit;
       font-size: 1rem;
@@ -211,7 +218,7 @@
       background: #0f172a;
       color: var(--text);
     }
-    input[type="text"]:focus { outline: 2px solid var(--accent); }
+    input[type="text"]:focus, input[type="password"]:focus { outline: 2px solid var(--accent); }
     button.btn {
       font: inherit;
       font-weight: 600;
@@ -743,6 +750,29 @@
       cursor: pointer;
     }
     .ai-retry:hover { border-color: var(--accent); }
+    /* Mobile / PWA polish */
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 1rem;
+      padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    }
+    button, input, select, .word-row, .match-target, .match-tile { touch-action: manipulation; }
+    .passcode-row { margin-top: 0.6rem; }
+    @media (max-width: 600px), (pointer: coarse) {
+      select.list-select { font-size: 16px; }
+      input[type="text"], input[type="password"] { font-size: 16px; }
+      .word-check { width: 22px; height: 22px; }
+      .chip-remove { min-width: 30px; min-height: 30px; padding: 0.2rem; }
+      .word-row { min-height: 46px; }
+      .match-target { min-height: 46px; }
+      .match-tile { min-height: 44px; display: inline-flex; align-items: center; }
+      .gender-btn { min-height: 44px; }
+      .btn { min-height: 44px; }
+    }
+    @media (pointer: coarse) {
+      .kbd-hint { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -799,7 +829,7 @@
       <div class="controls">
         <span class="score" id="score"></span>
         <div class="action-btns">
-          <button type="button" class="btn secondary hidden" id="skip">Skip <span class="kbd-hint">Esc</span></button>
+          <button type="button" class="btn secondary hidden" id="skip">Skip <span class="kbd-hint">Shift+↵</span></button>
           <button type="button" class="btn secondary hidden" id="override">I was right <span class="kbd-hint">O</span></button>
           <button type="button" class="btn hidden" id="next">Next <span class="kbd-hint">↵</span></button>
         </div>
@@ -836,7 +866,7 @@
           <span class="score" id="conv-score"></span>
           <div class="action-btns">
             <button type="button" class="btn secondary hidden" id="conv-back">पीछे <span class="kbd-hint">B</span></button>
-            <button type="button" class="btn secondary" id="conv-skip">छोड़ें <span class="kbd-hint">Esc</span></button>
+            <button type="button" class="btn secondary" id="conv-skip">छोड़ें <span class="kbd-hint">Shift+↵</span></button>
             <button type="button" class="btn secondary hidden" id="conv-override">यह सही है <span class="kbd-hint">O</span></button>
           </div>
         </div>
@@ -1181,7 +1211,7 @@
     const SHORTCUTS = {
       check: "Enter",
       next: "Enter",
-      skip: "Esc",
+      skip: "Shift+Enter",
       override: "O"
     };
 
@@ -2272,6 +2302,56 @@
       }
     }
 
+    const PASSCODE_KEY = "hindi-flashcards-passcode";
+
+    function getStoredPasscode() {
+      try {
+        return localStorage.getItem(PASSCODE_KEY) || "";
+      } catch {
+        return "";
+      }
+    }
+
+    function renderPasscodePrompt(convState, invalid) {
+      if (state.conv !== convState) return;
+      const box = el.convAi;
+      box.innerHTML = "";
+      const title = document.createElement("div");
+      title.className = "stat-title";
+      title.textContent = "AI सुझाव";
+      box.appendChild(title);
+      const message = document.createElement("div");
+      message.className = "ai-loading";
+      message.textContent = invalid
+        ? "पासकोड सही नहीं है। फिर कोशिश कीजिए।"
+        : "AI सुझाव के लिए पासकोड डालिए।";
+      box.appendChild(message);
+      const form = document.createElement("form");
+      form.className = "answer-row passcode-row";
+      const input = document.createElement("input");
+      input.type = "password";
+      input.autocomplete = "off";
+      input.placeholder = "पासकोड";
+      input.setAttribute("aria-label", "Passcode");
+      const btn = document.createElement("button");
+      btn.type = "submit";
+      btn.className = "btn";
+      btn.textContent = "भेजें";
+      form.appendChild(input);
+      form.appendChild(btn);
+      form.addEventListener("submit", e => {
+        e.preventDefault();
+        const value = input.value.trim();
+        if (!value) return;
+        try {
+          localStorage.setItem(PASSCODE_KEY, value);
+        } catch {}
+        requestAiFeedback(convState);
+      });
+      box.appendChild(form);
+      input.focus();
+    }
+
     function requestAiFeedback(convState) {
       const requestId = (convState.aiRequestId || 0) + 1;
       convState.aiRequestId = requestId;
@@ -2294,9 +2374,12 @@
         },
         transcript: convState.transcript
       };
+      const headers = { "Content-Type": "application/json" };
+      const storedPasscode = getStoredPasscode();
+      if (storedPasscode) headers["X-App-Passcode"] = storedPasscode;
       fetch("/api/conversation-feedback", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify(payload)
       })
         .then(async (res) => {
@@ -2307,13 +2390,24 @@
           if (state.conv !== convState || convState.aiRequestId !== requestId || !convState.done) return;
           if (!res.ok || !data || !data.ok) {
             const code = data && data.error;
+            if (code === "passcode_required" || code === "invalid_passcode") {
+              convState.aiFeedback = null;
+              convState.aiError = null;
+              renderPasscodePrompt(convState, code === "invalid_passcode");
+              if (state.conv === convState) saveAppState();
+              return;
+            }
             let msg = "AI सुझाव अभी उपलब्ध नहीं हैं।";
             if (code === "missing_api_key") {
               msg = "AI सुझाव के लिए सर्वर पर OPENROUTER_API_KEY सेट नहीं है।";
+            } else if (code === "passcode_not_configured") {
+              msg = "सर्वर पर APP_PASSCODE सेट नहीं है।";
             } else if (code === "upstream_error") {
               msg = "AI से जवाब नहीं मिला। थोड़ी देर बाद फिर कोशिश कीजिए।";
             } else if (code === "empty_transcript") {
               msg = "सुझाव के लिए कोई जवाब नहीं मिला।";
+            } else if (code === "rate_limited") {
+              msg = "बहुत ज़्यादा अनुरोध — थोड़ी देर बाद कोशिश कीजिए।";
             }
             convState.aiFeedback = null;
             convState.aiError = msg;
@@ -3307,7 +3401,10 @@
           if (clickShortcut(el.convDoneActions, key)) e.preventDefault();
           return;
         }
-        if (e.key === "Escape") {
+        if (e.key === "Enter" && e.shiftKey && !el.convSkip.classList.contains("hidden")) {
+          e.preventDefault();
+          skipConversationTurn();
+        } else if (e.key === "Escape") {
           e.preventDefault();
           skipConversationTurn();
         } else if (key === "b" && document.activeElement !== el.convInput) {
@@ -3321,6 +3418,11 @@
       }
       if (!el.done.classList.contains("hidden")) {
         if (clickShortcut(el.done, key)) e.preventDefault();
+        return;
+      }
+      if (e.key === "Enter" && e.shiftKey && !el.skip.classList.contains("hidden")) {
+        e.preventDefault();
+        skipCard();
         return;
       }
       if (state.currentGender && !state.genderChoice && (key === "m" || key === "f")) {
@@ -3358,6 +3460,12 @@
       populateScenarioSelect();
       if (pendingRestore) updateModeChrome();
       flashcardsAPI.init().then(loadCards);
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
     }
 
     bootApp();

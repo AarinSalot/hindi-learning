@@ -5,3 +5,7 @@ __pycache__/
 flashcards.sqlite
 flashcards-db.json
 log.jsonl
+.env
+.env.*
+.vercel
+!.env.example

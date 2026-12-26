@@ -83,7 +83,7 @@ While drilling a custom set from Words, a banner shows **Custom practice · n wo
 
 In **Hindi → English** mode, noun cards tagged with gender (`(m.)`/`(f.)` or `(n.m.)`/`(n.f.)`) ask for gender first: the text input starts disabled with placeholder “Choose gender first” and the gender buttons show **`M`** / **`F`** shortcut hints. Choose via click, focus + Enter/Space, or press `M`/`F`; focus then jumps automatically into the answer input, so the flow is gender → type → Enter. Selecting the wrong gender counts the card as missed and shows the correct gender (the "I was right" override is hidden for gender-only misses). Correct answers show the gender in the feedback. Nouns with ambiguous/untagged gender and the English → Hindi direction don't show the gender question.
 
-Browser flashcard shortcuts: `Esc` skips the current card even while typing in the answer box (the button shows `Esc`), `O` overrides when wrong, `Enter` submits/advances. Conversation skip also uses `Esc`.
+Browser flashcard shortcuts: **`Shift+Enter`** skips the current card while typing (button hint `Shift+↵`; `Esc` also still works as a fallback), `O` overrides when wrong, `Enter` submits/advances. Conversation skip uses `Shift+Enter` too.
 
 At the end of a browser session, each card in the per-card list has a flag button (⚑). Flagged cards are saved in `localStorage` and you can start another round with **Review flagged**, **Retry missed**, or **Review flagged + missed**. End-screen buttons also have keyboard shortcuts: `R` Start over (current set), `W` Whole list (full selected list, shown when you practiced a subset), `M` Retry missed, `F` Review flagged, `C` Review flagged + missed (conversation done: `R` restart, `B` previous question, `N` next scenario).
 
@@ -159,6 +159,53 @@ Or choose a list by name:
 ```bash
 python3 flashcards.py --list greetings-p1 --dir hi-en
 ```
+
+## Deploy to Vercel (free) — usable from iPhone, iPad, anywhere
+
+**Recommended host:** [Vercel](https://vercel.com) (Hobby plan is free for personal use). The repo is already structured for it: `server.py` is a Flask app, `vercel.json` configures the function, `.python-version` pins Python 3.12, and `requirements.txt` installs Flask. Vercel serves the site over HTTPS and runs the Flask app as a serverless function, including the `/api/conversation-feedback` OpenRouter proxy. No API key ever reaches the browser.
+
+### Steps
+
+1. **Create a Vercel account** (free Hobby) at https://vercel.com and sign in with GitHub.
+2. **Import your repo**: Vercel Dashboard → Add New → Project → import `AarinSalot/hindi-learning`. Framework Preset should auto-detect **Flask**; leave build/install settings at default.
+3. **Create a dedicated OpenRouter key** at https://openrouter.ai/keys:
+   - Create a new key just for this app (don't reuse your main key).
+   - Give it a **credit/spend limit** (e.g. $5) so abuse can't run up charges.
+4. **Set server-side Environment Variables** in Vercel (Project → Settings → Environment Variables → Production, Preview, Development):
+   - `OPENROUTER_API_KEY` = your new dedicated OpenRouter key
+   - `OPENROUTER_MODEL` = `deepseek/deepseek-v4.1-flash-1214`
+   - `APP_PASSCODE` = a long random passphrase (generate with `openssl rand -base64 24` or a password manager)
+   - Do **not** put any of these in the repo or frontend; `.env*` files are gitignored.
+5. **Deploy** and open `https://<your-project>.vercel.app/flashcards.html`.
+6. **Install on iPhone / iPad:** open the URL in **Safari** → Share → **Add to Home Screen**. It launches full-screen with its own icon; safe areas/notches are handled; text inputs use 16px font to avoid iOS zoom; all drag-and-drop features have tap fallbacks for touch. On first AI suggestion request, each device asks once for `APP_PASSCODE` and stores it locally.
+7. **Offline:** after the first load, the service worker (`sw.js`) caches the app shell and vocab files network-first, so flashcards/Words/matching keep working offline. AI suggestions need internet.
+
+### CLI deploy alternative
+
+```bash
+npm i -g vercel
+vercel login
+vercel env add OPENROUTER_API_KEY production
+vercel env add OPENROUTER_MODEL production
+vercel env add APP_PASSCODE production
+vercel --prod
+```
+
+### What runs where on Vercel
+
+- On Vercel (`VERCEL=1`), `/api/health` reports `{"ok": false, "mode": "static"}`, so the browser uses the static vocab files and keeps stats, flags, selected practice sets, and conversation progress in `localStorage` on each device.
+- The Flask app serves only the whitelisted frontend files (`flashcards.html`, JS, `manifest.webmanifest`, `sw.js`, `icons/*`, `vocab/*.txt`); server code, tests, and data files return 404.
+- `/api/conversation-feedback` proxies to OpenRouter using the server-side environment variables and the learned-vocab prompt context.
+- **Note:** stats/flags/overrides are per-device (`localStorage`) in static/Vercel mode. If you later want phone + iPad + desktop to sync progress, add a hosted database (e.g. Supabase/Turso/Neon) or deploy a persistent Flask host instead.
+
+### Security checklist (already wired in)
+
+- OpenRouter key lives only in server env vars; the HTTP handlers no longer accept a key from the browser.
+- `APP_PASSCODE` gates `/api/conversation-feedback` with constant-time comparison; the browser sends it via `X-App-Passcode` header and stores it only in `localStorage`. On Vercel the endpoint **fails closed** if `APP_PASSCODE` is missing (returns 503) so the AI key cannot be used without the passcode.
+- Feedback requests are capped to 200 KB / 30 transcript turns, per-IP best-effort rate limited (20 requests / 10 min), and return 401/429 JSON on rejection.
+- Security headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, restrictive `Permissions-Policy`, and HSTS over HTTPS; API responses are `Cache-Control: no-store`.
+- Static file allowlist + Flask `static_folder=None` prevents serving Python source, tests, SQLite, logs, or env files.
+- Vercel terminates HTTPS automatically; keep the OpenRouter key spend cap set as a second layer.
 
 ## Development & testing
 

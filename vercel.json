@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "server.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{tests/**,__pycache__/**,*.pyc,pytest.ini,README.md,TESTING.md,flashcards.py,flashcards_curses.py,flashcards_db.py,stats.py,serve.py,flashcards.sqlite,flashcards-db.json,log.jsonl,*.log,*.lock}"
+    }
+  }
+}

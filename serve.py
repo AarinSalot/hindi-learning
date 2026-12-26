@@ -2,17 +2,22 @@
 """Static file server for the flashcards app with no-cache headers.
 
 Also exposes POST /api/conversation-feedback so the browser never sees the
-OpenRouter API key. Set OPENROUTER_API_KEY in the environment (or let the
-browser send a key for local-only use).
+OpenRouter API key. Set OPENROUTER_API_KEY (and optionally APP_PASSCODE) in the
+environment; keys are never accepted from the browser.
 
 Usage:
     python3 serve.py [port]     # default 8000
 """
+import hmac
 import json
+import mimetypes
+import os
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 from ai_feedback import FeedbackError, grade_conversation
+
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 
 class NoCacheHandler(SimpleHTTPRequestHandler):
@@ -20,6 +25,9 @@ class NoCacheHandler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
         self.send_header("Pragma", "no-cache")
         self.send_header("Expires", "0")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
         super().end_headers()
 
     def send_json(self, status, payload):
@@ -36,6 +44,16 @@ class NoCacheHandler(SimpleHTTPRequestHandler):
             self.send_json(404, {"ok": False, "error": "not_found"})
             return
 
+        expected = os.environ.get("APP_PASSCODE", "")
+        if expected:
+            provided = self.headers.get("X-App-Passcode", "")
+            if not provided:
+                self.send_json(401, {"ok": False, "error": "passcode_required"})
+                return
+            if not hmac.compare_digest(provided, expected):
+                self.send_json(401, {"ok": False, "error": "invalid_passcode"})
+                return
+
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if length <= 0 or length > 200_000:
@@ -51,7 +69,6 @@ class NoCacheHandler(SimpleHTTPRequestHandler):
             feedback = grade_conversation(
                 payload.get("transcript"),
                 payload.get("scenario"),
-                api_key=payload.get("apiKey"),
             )
         except FeedbackError as exc:
             if exc.code in ("invalid_request", "empty_transcript"):

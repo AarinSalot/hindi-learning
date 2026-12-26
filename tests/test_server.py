@@ -72,6 +72,66 @@ class TestServer(unittest.TestCase):
         )
         self.assertEqual(res.status_code, 200)
 
+    def test_health_static_on_vercel(self):
+        with mock.patch.dict(os.environ, {"VERCEL": "1"}):
+            res = self.client.get("/api/health")
+        self.assertEqual(res.status_code, 200)
+        body = res.get_json()
+        self.assertFalse(body["ok"])
+        self.assertEqual(body["mode"], "static")
+
+    def test_security_headers(self):
+        res = self.client.get("/api/health")
+        self.assertEqual(res.headers.get("X-Content-Type-Options"), "nosniff")
+        self.assertEqual(res.headers.get("X-Frame-Options"), "DENY")
+
+    def test_static_allowlist_and_pwa_assets(self):
+        self.assertEqual(self.client.get("/flashcards.html").status_code, 200)
+        self.assertEqual(self.client.get("/manifest.webmanifest").status_code, 200)
+        self.assertEqual(self.client.get("/sw.js").status_code, 200)
+        self.assertEqual(self.client.get("/icons/icon-192.png").status_code, 200)
+        self.assertEqual(self.client.get("/vocab/lists.txt").status_code, 200)
+        self.assertEqual(self.client.get("/server.py").status_code, 404)
+        self.assertEqual(self.client.get("/ai_feedback.py").status_code, 404)
+        self.assertEqual(self.client.get("/static/server.py").status_code, 404)
+        self.assertEqual(self.client.get("/tests/browser.test.js").status_code, 404)
+
+    def test_static_mode_blocks_sqlite_apis(self):
+        with mock.patch.dict(os.environ, {"VERCEL": "1"}):
+            res = self.client.get("/api/lists")
+        self.assertEqual(res.status_code, 404)
+
+    def test_feedback_fails_closed_on_vercel_without_passcode(self):
+        payload = {"transcript": [{"question": "नमस्ते?", "answer": "नमस्ते"}]}
+        with mock.patch.dict(os.environ, {"VERCEL": "1"}):
+            os.environ.pop("APP_PASSCODE", None)
+            res = self.client.post("/api/conversation-feedback", json=payload)
+        self.assertEqual(res.status_code, 503)
+        self.assertEqual(res.get_json()["error"], "passcode_not_configured")
+
+    def test_feedback_passcode(self):
+        payload = {"scenario": {"chapter": "2.2"}, "transcript": [{"question": "नमस्ते?", "answer": "नमस्ते"}]}
+        fake = {"score": 90, "summary": "अच्छा", "suggestions": []}
+        with mock.patch.dict(os.environ, {"APP_PASSCODE": "test-secret"}):
+            res = self.client.post("/api/conversation-feedback", json=payload)
+            self.assertEqual(res.status_code, 401)
+            self.assertEqual(res.get_json()["error"], "passcode_required")
+
+            res = self.client.post(
+                "/api/conversation-feedback", json=payload, headers={"X-App-Passcode": "wrong"}
+            )
+            self.assertEqual(res.status_code, 401)
+            self.assertEqual(res.get_json()["error"], "invalid_passcode")
+
+            with mock.patch.object(server, "grade_conversation", return_value=fake):
+                res = self.client.post(
+                    "/api/conversation-feedback",
+                    json=payload,
+                    headers={"X-App-Passcode": "test-secret"},
+                )
+            self.assertEqual(res.status_code, 200)
+            self.assertTrue(res.get_json()["ok"])
+
     def test_all_words_list(self):
         res = self.client.get("/api/lists")
         self.assertEqual(res.status_code, 200)

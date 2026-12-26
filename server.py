@@ -13,7 +13,9 @@ Run with:
 Then open http://localhost:5000/flashcards.html
 """
 
+import hmac
 import json
+import mimetypes
 import os
 import sqlite3
 import time
@@ -27,7 +29,87 @@ APP_DIR = Path(__file__).parent.resolve()
 VOCAB_DIR = APP_DIR / "vocab"
 DATABASE = APP_DIR / "flashcards.sqlite"
 
-app = Flask(__name__, static_folder=str(APP_DIR))
+mimetypes.add_type("application/manifest+json", ".webmanifest")
+
+app = Flask(__name__, static_folder=None)
+app.config["MAX_CONTENT_LENGTH"] = 200_000
+
+PUBLIC_STATIC_FILES = {
+    "flashcards.html",
+    "flashcards-core.js",
+    "flashcards-db.js",
+    "flashcards-api.js",
+    "conversation-data.js",
+    "manifest.webmanifest",
+    "sw.js",
+}
+
+
+def is_public_static(path):
+    if path in PUBLIC_STATIC_FILES:
+        return True
+    if path.startswith("icons/") and path.endswith(".png") and ".." not in path:
+        return True
+    if path.startswith("vocab/") and path.endswith(".txt") and ".." not in path:
+        return True
+    return False
+
+_feedback_hits = {}
+_FEEDBACK_WINDOW_SECONDS = 600
+_FEEDBACK_MAX_REQUESTS = 20
+
+
+def is_server_storage_enabled():
+    if os.environ.get("VERCEL"):
+        return False
+    if os.environ.get("STATIC_ONLY", "").lower() in ("1", "true", "yes"):
+        return False
+    return True
+
+
+def passcode_error():
+    expected = os.environ.get("APP_PASSCODE", "")
+    if not expected:
+        if os.environ.get("VERCEL"):
+            return jsonify({"ok": False, "error": "passcode_not_configured"}), 503
+        return None
+    provided = request.headers.get("X-App-Passcode", "")
+    if not provided:
+        return jsonify({"ok": False, "error": "passcode_required"}), 401
+    if not hmac.compare_digest(provided, expected):
+        return jsonify({"ok": False, "error": "invalid_passcode"}), 401
+    return None
+
+
+def feedback_rate_limited():
+    ip = (
+        request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+        or request.remote_addr
+        or "unknown"
+    )
+    now = time.time()
+    recent = [t for t in _feedback_hits.get(ip, []) if now - t < _FEEDBACK_WINDOW_SECONDS]
+    if len(recent) >= _FEEDBACK_MAX_REQUESTS:
+        _feedback_hits[ip] = recent
+        return True
+    recent.append(now)
+    _feedback_hits[ip] = recent
+    return False
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if request.is_secure or request.headers.get("X-Forwarded-Proto") == "https":
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    if request.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    elif request.path.endswith((".html", ".js", ".webmanifest")) or request.path == "/":
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 def get_db():
@@ -133,18 +215,47 @@ def index():
     return send_from_directory(APP_DIR, "flashcards.html")
 
 
+@app.route("/sw.js")
+def service_worker():
+    response = send_from_directory(APP_DIR, "sw.js", mimetype="text/javascript")
+    response.headers["Service-Worker-Allowed"] = "/"
+    return response
+
+
 @app.route("/<path:path>")
 def static_files(path):
+    if not is_public_static(path):
+        return jsonify({"error": "not_found"}), 404
     return send_from_directory(APP_DIR, path)
+
+
+@app.before_request
+def block_storage_api_in_static_mode():
+    storage_paths = {
+        "/api/lists",
+        "/api/cards",
+        "/api/override",
+        "/api/overrides",
+        "/api/attempt",
+        "/api/stats",
+    }
+    if request.path in storage_paths and not is_server_storage_enabled():
+        return jsonify({"error": "static_mode"}), 404
 
 
 @app.route("/api/health")
 def health():
-    return jsonify({"ok": True})
+    enabled = is_server_storage_enabled()
+    return jsonify({"ok": enabled, "mode": "sqlite" if enabled else "static"})
 
 
 @app.route("/api/conversation-feedback", methods=["POST"])
 def conversation_feedback():
+    denied = passcode_error()
+    if denied:
+        return denied
+    if feedback_rate_limited():
+        return jsonify({"ok": False, "error": "rate_limited"}), 429
     data = request.get_json(force=True, silent=True) or {}
     if not isinstance(data, dict):
         return jsonify({"ok": False, "error": "invalid_request"}), 400
@@ -152,7 +263,6 @@ def conversation_feedback():
         feedback = grade_conversation(
             data.get("transcript"),
             data.get("scenario"),
-            api_key=data.get("apiKey"),
         )
     except FeedbackError as exc:
         if exc.code in ("invalid_request", "empty_transcript"):
