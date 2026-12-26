@@ -95,6 +95,7 @@ pkill -f "PORT=5001 python3 server.py"
 - [ ] End-of-session screen shows score, per-direction bars, per-card breakdown, and a retry button.
 - [ ] Flagging cards on the end screen enables Review flagged / Review flagged + missed buttons.
 - [ ] Words tab lists all words in the selected list with accuracy percentages, flags, checkboxes, seen/accuracy/mastered/failed/flagged stats; dragging/tapping words fills the Practice deck drop zone; Practice selected / Practice flagged / Mix failed + flagged work.
+- [ ] Custom practice shows the Custom practice banner, ← Words returns to Words with selection intact, and Start over / direction switch keep the same selected words.
 - [ ] Conversation tab defaults to 2.2, accepts Hindi or Hinglish replies, and shows missed lines at the end.
 - [ ] Finishing a conversation shows AI सुझाव (score + Hindi suggestions) from OpenRouter using the server's OPENROUTER_API_KEY.
 - [ ] AI grading receives learned vocab context up to the scenario chapter (2.2 lists for 2.2 scenarios).

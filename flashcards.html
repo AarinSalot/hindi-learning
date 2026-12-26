@@ -271,6 +271,32 @@
     }
 
     .done-actions { margin-top: 1.5rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+    .custom-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 0.5rem 0.7rem;
+      margin-bottom: 1rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .custom-back-btn {
+      background: transparent;
+      border: 1px solid #475569;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.3rem 0.55rem;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .custom-back-btn:hover { border-color: var(--accent); color: var(--accent); }
 
     button.btn:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
 
@@ -285,22 +311,22 @@
     .words-summary { color: var(--muted); font-size: 0.78rem; text-align: right; white-space: nowrap; }
     .words-stats-panel {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
-      gap: 0.5rem;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.4rem;
       margin-bottom: 0.55rem;
     }
     .words-stat {
       background: #334155;
       border-radius: 10px;
-      padding: 0.55rem 0.4rem;
+      padding: 0.5rem 0.2rem;
       text-align: center;
     }
-    .words-stat-value { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+    .words-stat-value { font-size: 0.95rem; font-weight: 700; color: var(--text); }
     .words-stat-label {
       color: var(--muted);
-      font-size: 0.65rem;
+      font-size: 0.58rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       margin-top: 0.15rem;
     }
     .words-progress {
@@ -590,6 +616,11 @@
       </div>
     </header>
 
+    <div id="custom-banner" class="custom-banner hidden">
+      <span id="custom-banner-text">Custom practice</span>
+      <button type="button" class="custom-back-btn" id="custom-back">← Words</button>
+    </div>
+
     <div id="loading" class="load-msg">Loading cards…</div>
 
     <div id="quiz" class="hidden">
@@ -713,10 +744,10 @@
     </div>
   </div>
 
-  <script src="flashcards-core.js?v=23"></script>
-  <script src="flashcards-db.js?v=23"></script>
-  <script src="flashcards-api.js?v=23"></script>
-  <script src="conversation-data.js?v=23"></script>
+  <script src="flashcards-core.js"></script>
+  <script src="flashcards-db.js"></script>
+  <script src="flashcards-api.js"></script>
+  <script src="conversation-data.js"></script>
   <script>
     const VOCAB_DIR = "vocab/";
     const SLOW_THRESHOLD_MS = 3000;
@@ -787,6 +818,7 @@
       if (state.deck.length) {
         snapshot.flash = {
           list: state.selectedList,
+          customPractice: state.customPractice,
           deck: state.deck,
           index: state.index,
           correct: state.correct,
@@ -819,6 +851,8 @@
     const state = {
       allCards: [],
       deck: [],
+      sessionBase: [],
+      customPractice: false,
       index: 0,
       correct: 0,
       wrong: [],
@@ -925,7 +959,10 @@
       wordsDropzone: document.getElementById("words-dropzone"),
       wordsDropCount: document.getElementById("words-drop-count"),
       wordsDropHint: document.getElementById("words-drop-hint"),
-      wordsDropChips: document.getElementById("words-drop-chips")
+      wordsDropChips: document.getElementById("words-drop-chips"),
+      customBanner: document.getElementById("custom-banner"),
+      customBannerText: document.getElementById("custom-banner-text"),
+      customBack: document.getElementById("custom-back")
     };
 
     const SHORTCUTS = {
@@ -970,7 +1007,8 @@
     el.dirSwitch.addEventListener("click", e => {
       if (e.target.tagName !== "BUTTON") return;
       setDirection(e.target.dataset.value);
-      startSession();
+      const base = state.sessionBase && state.sessionBase.length ? state.sessionBase : state.allCards;
+      startSession(base, { custom: state.customPractice });
     });
 
     el.listSelect.addEventListener("change", e => {
@@ -1024,8 +1062,10 @@
       }
     }
 
-    function startSession(reviewCards) {
+    function startSession(reviewCards, options = {}) {
       const cards = reviewCards && reviewCards.length ? reviewCards : state.allCards;
+      state.sessionBase = cards.slice();
+      state.customPractice = options.custom === true;
       state.deck = shuffleNoRepeat(cards);
       state.index = 0;
       state.wrong = [];
@@ -1056,7 +1096,16 @@
       state.activeMs = 0;
       state.activeTimer = performance.now();
       state.lastFlashView = "quiz";
+      updateCustomBanner();
       saveAppState();
+    }
+
+    function updateCustomBanner() {
+      const show = state.mode === "flashcards" && !!state.customPractice;
+      el.customBanner.classList.toggle("hidden", !show);
+      if (!show) return;
+      const count = state.sessionBase && state.sessionBase.length ? state.sessionBase.length : state.deck.length;
+      el.customBannerText.textContent = `Custom practice · ${count} word${count === 1 ? "" : "s"}`;
     }
 
     function setControls(mode) {
@@ -1167,6 +1216,7 @@
       el.stats.innerHTML = computeStatsHTML(state.stats);
       renderDoneActions();
       state.lastFlashView = "done";
+      updateCustomBanner();
       saveAppState();
     }
 
@@ -1206,7 +1256,12 @@
         return btn;
       };
 
-      actions.appendChild(makeBtn("Start over", () => startSession(), false, "R"));
+      actions.appendChild(makeBtn(
+        "Start over",
+        () => startSession(state.sessionBase && state.sessionBase.length ? state.sessionBase : state.allCards, { custom: state.customPractice }),
+        false,
+        "R"
+      ));
 
       const missed = uniqueCards(state.wrong);
       const flagged = state.sessionCards.filter(card => state.flags[flagKey(card)]);
@@ -1540,6 +1595,7 @@
       state.conv.done = false;
       state.conv.aiFeedback = null;
       state.conv.aiError = null;
+      state.conv.aiRequestId = (state.conv.aiRequestId || 0) + 1;
 
       el.convAi.innerHTML = "";
       el.convDone.classList.add("hidden");
@@ -1901,6 +1957,9 @@
     }
 
     function requestAiFeedback(convState) {
+      const requestId = (convState.aiRequestId || 0) + 1;
+      convState.aiRequestId = requestId;
+      convState.aiError = null;
       const box = el.convAi;
       box.innerHTML = "";
       const title = document.createElement("div");
@@ -1929,6 +1988,7 @@
           try {
             data = await res.json();
           } catch {}
+          if (state.conv !== convState || convState.aiRequestId !== requestId || !convState.done) return;
           if (!res.ok || !data || !data.ok) {
             const code = data && data.error;
             let msg = "AI सुझाव अभी उपलब्ध नहीं हैं।";
@@ -1952,6 +2012,7 @@
           if (state.conv === convState) saveAppState();
         })
         .catch(() => {
+          if (state.conv !== convState || convState.aiRequestId !== requestId || !convState.done) return;
           const msg = "AI सुझाव अभी उपलब्ध नहीं हैं।";
           convState.aiFeedback = null;
           convState.aiError = msg;
@@ -1975,6 +2036,8 @@
       const f = saved && saved.flash;
       if (f && Array.isArray(f.deck) && f.deck.length && f.list === state.selectedList) {
         state.deck = f.deck;
+        state.sessionBase = f.deck.slice();
+        state.customPractice = !!f.customPractice;
         state.index = Math.max(0, Math.min(Number(f.index) || 0, state.deck.length));
         state.correct = Number(f.correct) || 0;
         state.wrong = Array.isArray(f.wrong) ? f.wrong : [];
@@ -2014,6 +2077,7 @@
           startSession();
         }
       }
+      updateCustomBanner();
       saveAppState();
     }
 
@@ -2065,6 +2129,7 @@
           loadCards();
         }
       }
+      updateCustomBanner();
       saveAppState();
     }
 
@@ -2107,7 +2172,10 @@
         });
       } else {
         if (state.mode !== "words") return;
-        state.wordsCards = (state.allCards || []).slice();
+        const baseCards = state.selectedList
+          ? (state.allCards || [])
+          : uniqueCards(state.allCards || []);
+        state.wordsCards = baseCards.slice();
       }
       renderWordsList();
     }
@@ -2331,7 +2399,7 @@
       el.loading.classList.add("hidden");
       el.done.classList.add("hidden");
       el.quiz.classList.remove("hidden");
-      startSession(cards);
+      startSession(cards, { custom: true });
     }
 
     el.wordsList.addEventListener("change", e => {
@@ -2345,6 +2413,7 @@
       else state.wordSelection.delete(key);
       const row = check.closest(".word-row");
       if (row) row.classList.toggle("selected", check.checked);
+      renderWordChips();
       updateWordsActions();
       saveAppState();
     });
@@ -2367,7 +2436,7 @@
         return;
       }
       if (e.target.closest("button, input")) return;
-      if (Date.now() - (state.lastDragEndAt || 0) < 300) return;
+      if (Date.now() - (state.lastDragEndAt || 0) < 100) return;
       const row = e.target.closest(".word-row");
       if (!row) return;
       const card = (state.wordsCards || [])[Number(row.dataset.idx)];
@@ -2508,6 +2577,8 @@
     el.override.addEventListener("click", overrideCard);
     el.next.addEventListener("click", nextCard);
     el.restart.addEventListener("click", () => startSession());
+
+    el.customBack.addEventListener("click", () => setMode("words"));
 
     el.modeSwitch.addEventListener("click", e => {
       const btn = e.target.closest("button[data-mode]");
