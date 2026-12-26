@@ -285,7 +285,7 @@
     .words-summary { color: var(--muted); font-size: 0.78rem; text-align: right; white-space: nowrap; }
     .words-stats-panel {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
       gap: 0.5rem;
       margin-bottom: 0.55rem;
     }
@@ -619,6 +619,10 @@
           <div class="words-stat-value" id="words-stat-mastered">0</div>
           <div class="words-stat-label">Mastered</div>
         </div>
+        <div class="words-stat" title="Seen words answered wrong at least once">
+          <div class="words-stat-value" id="words-stat-failed">0</div>
+          <div class="words-stat-label">Failed</div>
+        </div>
         <div class="words-stat">
           <div class="words-stat-value" id="words-stat-flagged">0</div>
           <div class="words-stat-label">Flagged</div>
@@ -626,7 +630,9 @@
       </div>
       <div class="words-progress"><div class="words-progress-fill" id="words-progress-fill"></div></div>
       <div class="words-toolbar">
+        <button type="button" class="btn secondary" id="words-mix-toggle">Mix failed + flagged</button>
         <button type="button" class="btn secondary" id="words-select-all">Select all</button>
+        <button type="button" class="btn secondary" id="words-select-failed">Select failed</button>
         <button type="button" class="btn secondary" id="words-select-flagged">Select flagged</button>
         <button type="button" class="btn secondary" id="words-clear">Clear</button>
       </div>
@@ -638,10 +644,10 @@
     </div>
   </div>
 
-  <script src="flashcards-core.js?v=21"></script>
-  <script src="flashcards-db.js?v=21"></script>
-  <script src="flashcards-api.js?v=21"></script>
-  <script src="conversation-data.js?v=21"></script>
+  <script src="flashcards-core.js?v=22"></script>
+  <script src="flashcards-db.js?v=22"></script>
+  <script src="flashcards-api.js?v=22"></script>
+  <script src="conversation-data.js?v=22"></script>
   <script>
     const VOCAB_DIR = "vocab/";
     const SLOW_THRESHOLD_MS = 3000;
@@ -705,6 +711,7 @@
         selectedScenario: state.selectedScenario,
         lastFlashView: state.lastFlashView,
         wordSelection: Array.from(state.wordSelection),
+        wordsMixMode: state.wordsMixMode,
         flash: null,
         conv: null
       };
@@ -760,6 +767,9 @@
       lastFlashView: "quiz",
       wordSelection: new Set(),
       wordStats: {},
+      wordsCards: [],
+      allWordsCards: [],
+      wordsMixMode: false,
       scenarios: [],
       selectedScenario: "",
       conv: {
@@ -831,11 +841,14 @@
       wordsSelectAll: document.getElementById("words-select-all"),
       wordsSelectFlagged: document.getElementById("words-select-flagged"),
       wordsClear: document.getElementById("words-clear"),
+      wordsMixToggle: document.getElementById("words-mix-toggle"),
+      wordsSelectFailed: document.getElementById("words-select-failed"),
       wordsPracticeSelected: document.getElementById("words-practice-selected"),
       wordsPracticeFlagged: document.getElementById("words-practice-flagged"),
       wordsStatSeen: document.getElementById("words-stat-seen"),
       wordsStatAccuracy: document.getElementById("words-stat-accuracy"),
       wordsStatMastered: document.getElementById("words-stat-mastered"),
+      wordsStatFailed: document.getElementById("words-stat-failed"),
       wordsStatFlagged: document.getElementById("words-stat-flagged"),
       wordsProgressFill: document.getElementById("words-progress-fill")
     };
@@ -894,6 +907,7 @@
       state.correct = 0;
       state.stats = [];
       state.wordSelection = new Set();
+      state.wordsMixMode = false;
       saveAppState();
       loadCards();
     });
@@ -1979,15 +1993,24 @@
       saveAppState();
     }
 
+    async function loadAllWordsCards() {
+      if (state.allWordsCards && state.allWordsCards.length) return state.allWordsCards;
+      try {
+        state.allWordsCards = await flashcardsAPI.loadCards("all-words");
+      } catch {
+        state.allWordsCards = [];
+      }
+      return state.allWordsCards;
+    }
+
     async function renderWordsView() {
-      if (!state.allCards.length) return;
+      if (!state.wordsMixMode && !state.allCards.length) return;
       let stats = [];
       try {
         stats = await flashcardsAPI.stats();
       } catch {
         stats = [];
       }
-      if (state.mode !== "words") return;
       const map = {};
       for (const row of stats || []) {
         if (!row || !row.hindi || !row.english) continue;
@@ -1997,18 +2020,52 @@
         rec.total += Number(row.total) || 0;
       }
       state.wordStats = map;
+
+      if (state.wordsMixMode) {
+        const allCards = await loadAllWordsCards();
+        if (state.mode !== "words") return;
+        state.wordsCards = allCards.filter(card => {
+          const key = flagKey(card);
+          const stat = map[key];
+          const failed = !!stat && stat.total > stat.correct;
+          return failed || !!state.flags[key];
+        });
+      } else {
+        if (state.mode !== "words") return;
+        state.wordsCards = (state.allCards || []).slice();
+      }
       renderWordsList();
     }
 
+    function isFailedCard(card) {
+      const stat = (state.wordStats && state.wordStats[flagKey(card)]) || null;
+      return !!stat && stat.total > stat.correct;
+    }
+
     function renderWordsList() {
-      const cards = state.allCards || [];
+      const cards = state.wordsCards || [];
       const visibleKeys = new Set(cards.map(flagKey));
       state.wordSelection = new Set(
         Array.from(state.wordSelection).filter(key => visibleKeys.has(key))
       );
       const listName = state.selectedList ? state.selectedList.replace(/\.txt$/, "") : "All lists";
-      el.wordsSubtitle.textContent = `${listName} · ${cards.length} words`;
+      el.wordsSubtitle.textContent = state.wordsMixMode
+        ? `Failed + flagged mix · ${cards.length} words`
+        : `${listName} · ${cards.length} words`;
       el.wordsList.innerHTML = "";
+
+      if (!cards.length) {
+        const empty = document.createElement("div");
+        empty.className = "scenario-desc";
+        empty.textContent = state.wordsMixMode
+          ? "No failed or flagged words yet. Practice or flag some words first."
+          : "No words in this list.";
+        el.wordsList.appendChild(empty);
+        updateWordsStats(cards);
+        updateWordsActions();
+        return;
+      }
+
       const fragment = document.createDocumentFragment();
       cards.forEach((card, idx) => {
         const key = flagKey(card);
@@ -2078,6 +2135,7 @@
       let attempts = 0;
       let correct = 0;
       let mastered = 0;
+      let failed = 0;
       for (const card of unique) {
         const stat = (state.wordStats && state.wordStats[flagKey(card)]) || { correct: 0, total: 0 };
         if (!stat.total) continue;
@@ -2085,42 +2143,59 @@
         attempts += stat.total;
         correct += stat.correct;
         if (stat.correct / stat.total >= 0.8) mastered++;
+        if (stat.total > stat.correct) failed++;
       }
       const unseen = total - seen;
       state.wordsUnseen = unseen;
       el.wordsStatSeen.textContent = `${seen}/${total}`;
       el.wordsStatAccuracy.textContent = attempts ? `${Math.round(100 * correct / attempts)}%` : "—";
       el.wordsStatMastered.textContent = String(mastered);
+      el.wordsStatFailed.textContent = String(failed);
       el.wordsProgressFill.style.width = total ? `${Math.round(100 * seen / total)}%` : "0%";
     }
 
     function currentSelectedWordCards() {
-      const cards = state.allCards || [];
+      const cards = state.wordsCards || [];
       return uniqueCards(cards.filter(card => state.wordSelection.has(flagKey(card))));
     }
 
     function currentFlaggedWordCards() {
-      const cards = state.allCards || [];
+      const cards = state.wordsCards || [];
       return uniqueCards(cards.filter(card => !!state.flags[flagKey(card)]));
     }
 
+    function currentFailedWordCards() {
+      const cards = state.wordsCards || [];
+      return uniqueCards(cards.filter(isFailedCard));
+    }
+
     function updateWordsActions() {
-      const cards = state.allCards || [];
+      const cards = state.wordsCards || [];
       const selectedCount = cards.filter(card => state.wordSelection.has(flagKey(card))).length;
       const flaggedCount = cards.filter(card => !!state.flags[flagKey(card)]).length;
+      const failedCount = cards.filter(isFailedCard).length;
       el.wordsPracticeSelected.disabled = selectedCount === 0;
       el.wordsPracticeSelected.textContent = `Practice selected (${selectedCount})`;
       el.wordsPracticeFlagged.disabled = flaggedCount === 0;
       el.wordsPracticeFlagged.textContent = `Practice flagged (${flaggedCount})`;
+      el.wordsSelectFailed.disabled = failedCount === 0;
+      el.wordsSelectFailed.textContent = `Select failed (${failedCount})`;
       el.wordsClear.disabled = state.wordSelection.size === 0;
       el.wordsStatFlagged.textContent = String(flaggedCount);
+      if (state.wordsMixMode) {
+        el.wordsMixToggle.textContent = "Back to list words";
+        el.wordsMixToggle.className = "btn";
+      } else {
+        el.wordsMixToggle.textContent = "Mix failed + flagged";
+        el.wordsMixToggle.className = "btn secondary";
+      }
       const unseen = typeof state.wordsUnseen === "number" ? state.wordsUnseen : 0;
       el.wordsSummary.textContent = `Unseen: ${unseen} · Selected: ${selectedCount}`;
     }
 
     function syncWordCheckboxes() {
       el.wordsList.querySelectorAll(".word-check").forEach(check => {
-        const card = (state.allCards || [])[Number(check.dataset.idx)];
+        const card = (state.wordsCards || [])[Number(check.dataset.idx)];
         const checked = !!card && state.wordSelection.has(flagKey(card));
         check.checked = checked;
         const row = check.closest(".word-row");
@@ -2145,7 +2220,7 @@
       const check = e.target.closest(".word-check");
       if (!check) return;
       const idx = Number(check.dataset.idx);
-      const card = (state.allCards || [])[idx];
+      const card = (state.wordsCards || [])[idx];
       if (!card) return;
       const key = flagKey(card);
       if (check.checked) state.wordSelection.add(key);
@@ -2160,7 +2235,7 @@
       const btn = e.target.closest(".word-flag");
       if (!btn) return;
       const idx = Number(btn.dataset.idx);
-      const card = (state.allCards || [])[idx];
+      const card = (state.wordsCards || [])[idx];
       if (!card) return;
       const key = flagKey(card);
       if (state.flags[key]) delete state.flags[key];
@@ -2173,15 +2248,29 @@
       updateWordsActions();
     });
 
+    el.wordsMixToggle.addEventListener("click", () => {
+      state.wordsMixMode = !state.wordsMixMode;
+      state.wordSelection = new Set();
+      saveAppState();
+      renderWordsView();
+    });
+
     el.wordsSelectAll.addEventListener("click", () => {
-      for (const card of state.allCards || []) state.wordSelection.add(flagKey(card));
+      for (const card of state.wordsCards || []) state.wordSelection.add(flagKey(card));
+      syncWordCheckboxes();
+      saveAppState();
+    });
+
+    el.wordsSelectFailed.addEventListener("click", () => {
+      state.wordSelection = new Set();
+      for (const card of currentFailedWordCards()) state.wordSelection.add(flagKey(card));
       syncWordCheckboxes();
       saveAppState();
     });
 
     el.wordsSelectFlagged.addEventListener("click", () => {
       state.wordSelection = new Set();
-      for (const card of state.allCards || []) {
+      for (const card of state.wordsCards || []) {
         const key = flagKey(card);
         if (state.flags[key]) state.wordSelection.add(key);
       }
@@ -2295,6 +2384,7 @@
         state.wordSelection = new Set(
           Array.isArray(saved.wordSelection) ? saved.wordSelection : []
         );
+        state.wordsMixMode = !!saved.wordsMixMode;
         pendingRestore = saved;
       }
       populateScenarioSelect();
