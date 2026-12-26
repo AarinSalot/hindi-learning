@@ -135,6 +135,8 @@ assert.ok(html.includes('id="words"'));
 assert.ok(html.includes('id="words-list"'));
 assert.ok(html.includes("practiceCardList"));
 assert.ok(html.includes("renderWordsView"));
+assert.ok(html.includes("words-stats-panel"));
+assert.ok(html.includes("updateWordsStats"));
 assert.ok(html.includes("/api/conversation-feedback"));
 assert.ok(html.includes("AI सुझाव"));
 assert.ok(html.includes("hindi-flashcards-state-v1"));
