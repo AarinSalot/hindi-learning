@@ -1,0 +1,13 @@
+# Fruits
+# Format: Hindi | English meaning
+
+सेब | Apple (m.)
+आम | Mango (m.)
+केला | Banana (m.)
+संतरा | Orange (m.)
+तरबूज़ | Watermelon (m.)
+अनन्नास | Pineapple (m.)
+पपीता | Papaya (m.)
+अनार | Pomegranate (m.)
+अँगूर | Grapes (m.)
+नींबू | Lemon (m.)

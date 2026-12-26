@@ -8,7 +8,8 @@ introductions-p1.txt
 2.6-bedroom.txt
 2.6-kitchen.txt
 2.6-household-misc.txt
-2.6-fruits-vegetables.txt
+2.6-fruits.txt
+2.6-vegetables.txt
 3.2-family.txt
 3.3-family-2.txt
 3.4-descriptions.txt
