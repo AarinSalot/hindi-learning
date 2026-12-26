@@ -1,5 +1,5 @@
 /* Hindi Flashcards service worker: network-first with offline static fallback. */
-const CACHE = "hindi-flashcards-static-v1";
+const CACHE = "hindi-flashcards-static-v2";
 const PRECACHE = [
   "/flashcards.html",
   "/flashcards-core.js",
@@ -35,6 +35,29 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+
+  // Vocab files: return cached copy instantly and refresh in the background.
+  if (url.pathname.startsWith("/vocab/")) {
+    event.respondWith((async () => {
+      const cached = await caches.match(req);
+      const networkPromise = fetch(req)
+        .then(async (res) => {
+          if (res && res.ok) {
+            const cache = await caches.open(CACHE);
+            await cache.put(req, res.clone()).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => null);
+      if (cached) {
+        event.waitUntil(networkPromise);
+        return cached;
+      }
+      const fresh = await networkPromise;
+      return fresh || new Response("Offline", { status: 503, statusText: "Offline" });
+    })());
+    return;
+  }
 
   event.respondWith(
     fetch(req)
