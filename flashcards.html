@@ -175,8 +175,9 @@
       cursor: pointer;
       transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
     }
-    .gender-btn span { color: var(--muted); font-size: 0.75rem; font-weight: 500; margin-left: 0.2rem; }
+    .gender-btn .gender-tag { color: var(--muted); font-size: 0.75rem; font-weight: 500; margin-left: 0.2rem; }
     .gender-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .gender-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
     .gender-btn.selected {
       border-color: var(--accent);
       background: rgba(56, 189, 248, 0.18);
@@ -186,13 +187,13 @@
       background: rgba(34, 197, 94, 0.15);
       color: var(--correct);
     }
-    .gender-btn.correct span { color: var(--correct); }
+    .gender-btn.correct .gender-tag { color: var(--correct); }
     .gender-btn.wrong {
       border-color: var(--wrong);
       background: rgba(239, 68, 68, 0.15);
       color: var(--wrong);
     }
-    .gender-btn.wrong span { color: var(--wrong); }
+    .gender-btn.wrong .gender-tag { color: var(--wrong); }
     .gender-btn:disabled { cursor: default; opacity: 0.85; }
 
     .answer-row {
@@ -783,8 +784,8 @@
       <div id="gender-panel" class="gender-panel hidden" role="group" aria-label="Noun gender">
         <div class="gender-label">Noun gender</div>
         <div class="gender-options">
-          <button type="button" class="gender-btn" data-gender="m" aria-pressed="false">Masculine <span>(m.)</span></button>
-          <button type="button" class="gender-btn" data-gender="f" aria-pressed="false">Feminine <span>(f.)</span></button>
+          <button type="button" class="gender-btn" data-gender="m" aria-pressed="false">Masculine <span class="gender-tag">(m.)</span> <span class="kbd-hint">M</span></button>
+          <button type="button" class="gender-btn" data-gender="f" aria-pressed="false">Feminine <span class="gender-tag">(f.)</span> <span class="kbd-hint">F</span></button>
         </div>
       </div>
 
@@ -798,7 +799,7 @@
       <div class="controls">
         <span class="score" id="score"></span>
         <div class="action-btns">
-          <button type="button" class="btn secondary hidden" id="skip">Skip <span class="kbd-hint">S</span></button>
+          <button type="button" class="btn secondary hidden" id="skip">Skip <span class="kbd-hint">Esc</span></button>
           <button type="button" class="btn secondary hidden" id="override">I was right <span class="kbd-hint">O</span></button>
           <button type="button" class="btn hidden" id="next">Next <span class="kbd-hint">↵</span></button>
         </div>
@@ -835,7 +836,7 @@
           <span class="score" id="conv-score"></span>
           <div class="action-btns">
             <button type="button" class="btn secondary hidden" id="conv-back">पीछे <span class="kbd-hint">B</span></button>
-            <button type="button" class="btn secondary" id="conv-skip">छोड़ें <span class="kbd-hint">S</span></button>
+            <button type="button" class="btn secondary" id="conv-skip">छोड़ें <span class="kbd-hint">Esc</span></button>
             <button type="button" class="btn secondary hidden" id="conv-override">यह सही है <span class="kbd-hint">O</span></button>
           </div>
         </div>
@@ -1180,7 +1181,7 @@
     const SHORTCUTS = {
       check: "Enter",
       next: "Enter",
-      skip: "S",
+      skip: "Esc",
       override: "O"
     };
 
@@ -1305,6 +1306,7 @@
       state.currentGender = gender;
       state.genderChoice = null;
       el.genderPanel.classList.toggle("hidden", !gender);
+      el.input.placeholder = gender ? "Choose gender first" : "Type your answer";
       el.genderPanel.querySelectorAll(".gender-btn").forEach(btn => {
         btn.disabled = false;
         btn.classList.remove("selected", "correct", "wrong");
@@ -1330,15 +1332,23 @@
       });
     }
 
-    el.genderPanel.addEventListener("click", e => {
-      const btn = e.target.closest(".gender-btn");
-      if (!btn || btn.disabled) return;
-      state.genderChoice = btn.dataset.gender;
+    function selectGender(gender) {
+      if (!state.currentGender || !gender) return;
+      state.genderChoice = gender;
       el.genderPanel.querySelectorAll(".gender-btn").forEach(b => {
-        const selected = b === btn;
+        const selected = b.dataset.gender === gender;
         b.classList.toggle("selected", selected);
         b.setAttribute("aria-pressed", String(selected));
       });
+      el.input.disabled = false;
+      el.input.placeholder = "Type your answer";
+      el.input.focus();
+    }
+
+    el.genderPanel.addEventListener("click", e => {
+      const btn = e.target.closest(".gender-btn");
+      if (!btn || btn.disabled) return;
+      selectGender(btn.dataset.gender);
     });
 
     function updateCard() {
@@ -1356,6 +1366,11 @@
       el.score.textContent = `${state.index + 1}/${state.deck.length} · ${state.correct} correct`;
       updateGenderPanel(state.deck[state.index]);
       setControls("input");
+      if (state.currentGender) {
+        el.input.disabled = true;
+        const firstGenderBtn = el.genderPanel.querySelector(".gender-btn");
+        if (firstGenderBtn) firstGenderBtn.focus();
+      }
 
       state.activeMs = 0;
       state.activeTimer = performance.now();
@@ -3295,9 +3310,6 @@
         if (e.key === "Escape") {
           e.preventDefault();
           skipConversationTurn();
-        } else if (key === "s" && document.activeElement !== el.convInput) {
-          e.preventDefault();
-          skipConversationTurn();
         } else if (key === "b" && document.activeElement !== el.convInput) {
           e.preventDefault();
           goBackConversation();
@@ -3311,10 +3323,12 @@
         if (clickShortcut(el.done, key)) e.preventDefault();
         return;
       }
-      if (key === "s" && !el.skip.classList.contains("hidden") && document.activeElement !== el.input) {
+      if (state.currentGender && !state.genderChoice && (key === "m" || key === "f")) {
         e.preventDefault();
-        skipCard();
-      } else if (e.key === "Escape" && !el.skip.classList.contains("hidden") && document.activeElement !== el.input) {
+        selectGender(key);
+        return;
+      }
+      if (e.key === "Escape" && !el.skip.classList.contains("hidden")) {
         e.preventDefault();
         skipCard();
       } else if (key === "o" && !el.override.classList.contains("hidden") && document.activeElement !== el.input) {

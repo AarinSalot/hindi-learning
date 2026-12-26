@@ -88,12 +88,12 @@ pkill -f "PORT=5001 python3 server.py"
 - [ ] "Check" / Enter submits an answer.
 - [ ] Correct answers show green feedback with elapsed time.
 - [ ] Wrong answers show the correct answer and reveal "I was right" (`O`).
-- [ ] Skip (`S`) and Next (`Enter`) work.
+- [ ] Skip (`Esc`, works while typing) and Next (`Enter`) work.
 - [ ] Done-screen shortcuts work: `R` Start over current set, `W` Whole list (for subset/custom sessions), `M` Retry missed, `F` Review flagged, `C` combined; conversation `R`/`B`/`N`.
 - [ ] Timer pauses when the tab loses focus or goes hidden.
 - [ ] No card appears twice in a row during a session.
 - [ ] End-of-session screen shows score, per-direction bars, per-card breakdown, and a retry button.
-- [ ] Hindi → English noun cards show the Noun gender MC; missing gender blocks submit; wrong gender marks missed with override hidden; correct answers show gender; English → Hindi and non-nouns hide it.
+- [ ] Hindi → English noun cards show the Noun gender MC first (input disabled until chosen); `M`/`F` shortcuts select gender and move focus to the answer input; Esc skips while typing; wrong gender marks missed with override hidden; English → Hindi and non-nouns hide it.
 - [ ] Flagging cards on the end screen enables Review flagged / Review flagged + missed buttons.
 - [ ] Words tab lists all words in the selected list with accuracy percentages, flags, checkboxes, seen/accuracy/mastered/failed/flagged stats; dragging/tapping words fills the Practice deck drop zone; Practice selected / Practice flagged / Mix failed + flagged work.
 - [ ] Custom practice shows the Custom practice banner, ← Words returns to Words with selection intact, and Start over / direction switch keep the same selected words.

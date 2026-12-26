@@ -81,7 +81,9 @@ While drilling a custom set from Words, a banner shows **Custom practice · n wo
 
 ### Noun gender quiz (Hindi → English)
 
-In **Hindi → English** mode, noun cards tagged with gender (`(m.)`/`(f.)` or `(n.m.)`/`(n.f.)`) show a **Noun gender** multiple-choice row with **Masculine (m.)** and **Feminine (f.)** in addition to the English text input. You must pick one before checking; selecting the wrong gender counts the card as missed and shows the correct gender (the "I was right" override is hidden for gender-only misses). Correct answers show the gender in the feedback. Nouns with ambiguous/untagged gender and the English → Hindi direction don't show the gender question.
+In **Hindi → English** mode, noun cards tagged with gender (`(m.)`/`(f.)` or `(n.m.)`/`(n.f.)`) ask for gender first: the text input starts disabled with placeholder “Choose gender first” and the gender buttons show **`M`** / **`F`** shortcut hints. Choose via click, focus + Enter/Space, or press `M`/`F`; focus then jumps automatically into the answer input, so the flow is gender → type → Enter. Selecting the wrong gender counts the card as missed and shows the correct gender (the "I was right" override is hidden for gender-only misses). Correct answers show the gender in the feedback. Nouns with ambiguous/untagged gender and the English → Hindi direction don't show the gender question.
+
+Browser flashcard shortcuts: `Esc` skips the current card even while typing in the answer box (the button shows `Esc`), `O` overrides when wrong, `Enter` submits/advances. Conversation skip also uses `Esc`.
 
 At the end of a browser session, each card in the per-card list has a flag button (⚑). Flagged cards are saved in `localStorage` and you can start another round with **Review flagged**, **Retry missed**, or **Review flagged + missed**. End-screen buttons also have keyboard shortcuts: `R` Start over (current set), `W` Whole list (full selected list, shown when you practiced a subset), `M` Retry missed, `F` Review flagged, `C` Review flagged + missed (conversation done: `R` restart, `B` previous question, `N` next scenario).
 
