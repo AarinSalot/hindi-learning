@@ -79,6 +79,10 @@ While drilling a custom set from Words, a banner shows **Custom practice · n wo
 
 **Drag & drop match** is a real matching exercise: select at least 2 words (in the list or **Mix failed + flagged**) and click **Drag & drop match (n)**. Draggable word tiles appear above their shuffled meanings; drag each tile onto the correct meaning (or tap a tile, then tap its meaning on touch). Correct pairs lock green, wrong drops shake and count as mistakes; sets larger than 6 words are split into rounds. Directions follow the Hindi → English / English → Hindi switch, and each drop updates saved accuracy stats. The finish screen shows accuracy with **Play again (`R`)** and **Back to Words (`B`)**; match progress persists across refresh.
 
+### Noun gender quiz (Hindi → English)
+
+In **Hindi → English** mode, noun cards tagged with gender (`(m.)`/`(f.)` or `(n.m.)`/`(n.f.)`) show a **Noun gender** multiple-choice row with **Masculine (m.)** and **Feminine (f.)** in addition to the English text input. You must pick one before checking; selecting the wrong gender counts the card as missed and shows the correct gender (the "I was right" override is hidden for gender-only misses). Correct answers show the gender in the feedback. Nouns with ambiguous/untagged gender and the English → Hindi direction don't show the gender question.
+
 At the end of a browser session, each card in the per-card list has a flag button (⚑). Flagged cards are saved in `localStorage` and you can start another round with **Review flagged**, **Retry missed**, or **Review flagged + missed**. End-screen buttons also have keyboard shortcuts: `R` Start over (current set), `W` Whole list (full selected list, shown when you practiced a subset), `M` Retry missed, `F` Review flagged, `C` Review flagged + missed (conversation done: `R` restart, `B` previous question, `N` next scenario).
 
 ## Conversation simulator

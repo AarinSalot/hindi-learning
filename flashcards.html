@@ -147,10 +147,58 @@
       color: #fff;
     }
 
+    .gender-panel {
+      background: #334155;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 0.65rem 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .gender-label {
+      color: var(--muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.45rem;
+    }
+    .gender-options { display: flex; gap: 0.5rem; }
+    .gender-btn {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 0.55rem 0.6rem;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .gender-btn span { color: var(--muted); font-size: 0.75rem; font-weight: 500; margin-left: 0.2rem; }
+    .gender-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .gender-btn.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
+    }
+    .gender-btn.correct {
+      border-color: var(--correct);
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--correct);
+    }
+    .gender-btn.correct span { color: var(--correct); }
+    .gender-btn.wrong {
+      border-color: var(--wrong);
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--wrong);
+    }
+    .gender-btn.wrong span { color: var(--wrong); }
+    .gender-btn:disabled { cursor: default; opacity: 0.85; }
+
     .answer-row {
       display: flex;
       gap: 0.75rem;
-      margin-bottom: 1rem;
+      margin-bottom: 0.75rem;
     }
     input[type="text"] {
       flex: 1;
@@ -732,6 +780,14 @@
         <div class="prompt" id="prompt"></div>
       </div>
 
+      <div id="gender-panel" class="gender-panel hidden" role="group" aria-label="Noun gender">
+        <div class="gender-label">Noun gender</div>
+        <div class="gender-options">
+          <button type="button" class="gender-btn" data-gender="m" aria-pressed="false">Masculine <span>(m.)</span></button>
+          <button type="button" class="gender-btn" data-gender="f" aria-pressed="false">Feminine <span>(f.)</span></button>
+        </div>
+      </div>
+
       <form id="answer-form" class="answer-row">
         <input type="text" id="answer" autocomplete="off" placeholder="Type your answer" />
         <button type="submit" class="btn" id="check-btn">Check <span class="kbd-hint">↵</span></button>
@@ -1011,6 +1067,8 @@
       lastDragEndAt: 0,
       match: null,
       matchDragKey: null,
+      genderChoice: null,
+      currentGender: null,
       scenarios: [],
       selectedScenario: "",
       conv: {
@@ -1039,6 +1097,7 @@
       dirSwitch: document.getElementById("dir-switch"),
       sideLabel: document.getElementById("side-label"),
       prompt: document.getElementById("prompt"),
+      genderPanel: document.getElementById("gender-panel"),
       form: document.getElementById("answer-form"),
       input: document.getElementById("answer"),
       feedback: document.getElementById("feedback"),
@@ -1231,6 +1290,57 @@
       updateCard();
     }
 
+    function cardGender(english) {
+      if (/\((?:n\.)?m\.\)/i.test(english || "")) return "m";
+      if (/\((?:n\.)?f\.\)/i.test(english || "")) return "f";
+      return null;
+    }
+
+    function genderLabel(gender) {
+      return gender === "f" ? "Feminine (f.)" : "Masculine (m.)";
+    }
+
+    function updateGenderPanel(card) {
+      const gender = card && state.direction === "hi-en" ? cardGender(card[1]) : null;
+      state.currentGender = gender;
+      state.genderChoice = null;
+      el.genderPanel.classList.toggle("hidden", !gender);
+      el.genderPanel.querySelectorAll(".gender-btn").forEach(btn => {
+        btn.disabled = false;
+        btn.classList.remove("selected", "correct", "wrong");
+        btn.setAttribute("aria-pressed", "false");
+      });
+      if (gender) el.genderPanel.dataset.gender = gender;
+      else delete el.genderPanel.dataset.gender;
+    }
+
+    function markGenderResult(genderOk, gender) {
+      el.genderPanel.querySelectorAll(".gender-btn").forEach(btn => {
+        btn.disabled = true;
+        btn.classList.remove("selected");
+        if (btn.dataset.gender === state.genderChoice) {
+          btn.classList.toggle("correct", genderOk);
+          btn.classList.toggle("wrong", !genderOk);
+        }
+        if (!genderOk && btn.dataset.gender === gender) {
+          btn.classList.add("correct");
+          btn.classList.remove("wrong");
+        }
+        btn.setAttribute("aria-pressed", "false");
+      });
+    }
+
+    el.genderPanel.addEventListener("click", e => {
+      const btn = e.target.closest(".gender-btn");
+      if (!btn || btn.disabled) return;
+      state.genderChoice = btn.dataset.gender;
+      el.genderPanel.querySelectorAll(".gender-btn").forEach(b => {
+        const selected = b === btn;
+        b.classList.toggle("selected", selected);
+        b.setAttribute("aria-pressed", String(selected));
+      });
+    });
+
     function updateCard() {
       if (state.index >= state.deck.length) {
         showDone();
@@ -1244,6 +1354,7 @@
       el.feedback.textContent = "";
       el.feedback.className = "feedback";
       el.score.textContent = `${state.index + 1}/${state.deck.length} · ${state.correct} correct`;
+      updateGenderPanel(state.deck[state.index]);
       setControls("input");
 
       state.activeMs = 0;
@@ -1295,9 +1406,17 @@
       const user = el.input.value.trim();
       if (!user) return;
       const card = state.deck[state.index];
+      const gender = state.direction === "hi-en" ? cardGender(card[1]) : null;
+      if (gender && !state.genderChoice) {
+        el.feedback.textContent = "Select Masculine or Feminine first.";
+        el.feedback.className = "feedback info";
+        return;
+      }
       const overrides = await flashcardsAPI.overridesFor(card, state.direction);
       const accepted = allAcceptedAnswers(card, state.direction, overrides);
-      const ok = accepted.has(normalize(user));
+      const textOk = accepted.has(normalize(user));
+      const genderOk = !gender || state.genderChoice === gender;
+      const ok = textOk && genderOk;
 
       const elapsed = elapsedOnCard();
       const slow = elapsed > SLOW_THRESHOLD_MS;
@@ -1305,19 +1424,28 @@
 
       if (ok) {
         state.correct++;
-        el.feedback.textContent = `✓ Correct! (${(elapsed / 1000).toFixed(1)}s)`;
+        el.feedback.textContent = `✓ Correct! (${(elapsed / 1000).toFixed(1)}s)${gender ? ` · ${genderLabel(gender)}` : ""}`;
         el.feedback.className = "feedback correct";
+        if (gender) markGenderResult(true, gender);
         flashcardsAPI.recordAttempt(card, state.direction, true);
         logStat(card, true, slow);
         setControls("correct");
       } else {
-        el.feedback.textContent = `✗ Correct answer: ${back}`;
+        if (gender) markGenderResult(genderOk, gender);
+        if (gender && textOk && !genderOk) {
+          el.feedback.textContent = `✗ Meaning is correct, but the noun is ${genderLabel(gender)}.`;
+        } else if (gender && !genderOk) {
+          el.feedback.textContent = `✗ Correct answer: ${back} · ${genderLabel(gender)}`;
+        } else {
+          el.feedback.textContent = `✗ Correct answer: ${back}`;
+        }
         el.feedback.className = "feedback wrong";
         state.wrong.push(card);
         flashcardsAPI.recordAttempt(card, state.direction, false);
         logStat(card, false, slow);
         if (slow) state.slowCards.push(card);
         setControls("wrong");
+        if (gender && !genderOk) el.override.classList.add("hidden");
       }
 
       el.score.textContent = `${state.index + 1}/${state.deck.length} · ${state.correct} correct`;
@@ -1325,6 +1453,8 @@
 
     async function overrideCard() {
       const card = state.deck[state.index];
+      const gender = state.direction === "hi-en" ? cardGender(card[1]) : null;
+      if (gender && state.genderChoice !== gender) return;
       const userAnswer = el.input.value.trim();
       if (state.wrong.length && state.wrong[state.wrong.length - 1] === card) {
         state.wrong.pop();
@@ -1347,6 +1477,8 @@
       const card = state.deck[state.index];
       const [, back] = frontBack();
       const elapsed = elapsedOnCard();
+      const gender = state.direction === "hi-en" ? cardGender(card[1]) : null;
+      if (gender) markGenderResult(state.genderChoice === gender, gender);
       state.wrong.push(card);
       flashcardsAPI.recordAttempt(card, state.direction, false);
       logStat(card, false, elapsed > SLOW_THRESHOLD_MS);
