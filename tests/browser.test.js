@@ -165,6 +165,8 @@ assert.ok(html.includes("manifest.webmanifest"));
 assert.ok(html.includes("serviceWorker"));
 assert.ok(html.includes("renderPasscodePrompt"));
 assert.ok(html.includes("X-App-Passcode"));
+assert.ok(html.includes("handleQuizArrowKeys"));
+assert.ok(html.includes("quizFocusRows"));
 assert.ok(html.includes("/api/conversation-feedback"));
 assert.ok(html.includes("AI सुझाव"));
 assert.ok(html.includes("hindi-flashcards-state-v1"));

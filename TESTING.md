@@ -89,6 +89,7 @@ pkill -f "PORT=5001 python3 server.py"
 - [ ] Correct answers show green feedback with elapsed time.
 - [ ] Wrong answers show the correct answer and reveal "I was right" (`O`).
 - [ ] Skip (`Shift+Enter`, works while typing) and Next (`Enter`) work.
+- [ ] Up/Down arrows move focus between gender → text input → Check/Skip (or Override/Next); Left/Right switch options/buttons; Enter activates focused button.
 - [ ] Done-screen shortcuts work: `R` Start over current set, `W` Whole list (for subset/custom sessions), `M` Retry missed, `F` Review flagged, `C` combined; conversation `R`/`B`/`N`.
 - [ ] Timer pauses when the tab loses focus or goes hidden.
 - [ ] No card appears twice in a row during a session.

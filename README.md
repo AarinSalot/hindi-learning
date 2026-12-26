@@ -83,7 +83,7 @@ While drilling a custom set from Words, a banner shows **Custom practice · n wo
 
 In **Hindi → English** mode, noun cards tagged with gender (`(m.)`/`(f.)` or `(n.m.)`/`(n.f.)`) ask for gender first: the text input starts disabled with placeholder “Choose gender first” and the gender buttons show **`M`** / **`F`** shortcut hints. Choose via click, focus + Enter/Space, or press `M`/`F`; focus then jumps automatically into the answer input, so the flow is gender → type → Enter. Selecting the wrong gender counts the card as missed and shows the correct gender (the "I was right" override is hidden for gender-only misses). Correct answers show the gender in the feedback. Nouns with ambiguous/untagged gender and the English → Hindi direction don't show the gender question.
 
-Browser flashcard shortcuts: **`Shift+Enter`** skips the current card while typing (button hint `Shift+↵`; `Esc` also still works as a fallback), `O` overrides when wrong, `Enter` submits/advances. Conversation skip uses `Shift+Enter` too.
+Browser flashcard shortcuts: **`Shift+Enter`** skips the current card while typing (button hint `Shift+↵`; `Esc` also still works as a fallback), `O` overrides when wrong, `Enter` submits/advances. On keyboard, **`↑`/`↓`** move focus between the gender row, the answer input, and the action buttons (Check / Skip / Override / Next); **`←`/`→`** switch between Masculine/Feminine or between action buttons; **`Enter`** activates the focused button. Conversation skip uses `Shift+Enter` too.
 
 At the end of a browser session, each card in the per-card list has a flag button (⚑). Flagged cards are saved in `localStorage` and you can start another round with **Review flagged**, **Retry missed**, or **Review flagged + missed**. End-screen buttons also have keyboard shortcuts: `R` Start over (current set), `W` Whole list (full selected list, shown when you practiced a subset), `M` Retry missed, `F` Review flagged, `C` Review flagged + missed (conversation done: `R` restart, `B` previous question, `N` next scenario).
 
@@ -179,6 +179,16 @@ python3 flashcards.py --list greetings-p1 --dir hi-en
 5. **Deploy** and open `https://<your-project>.vercel.app/flashcards.html`.
 6. **Install on iPhone / iPad:** open the URL in **Safari** → Share → **Add to Home Screen**. It launches full-screen with its own icon; safe areas/notches are handled; text inputs use 16px font to avoid iOS zoom; all drag-and-drop features have tap fallbacks for touch. On first AI suggestion request, each device asks once for `APP_PASSCODE` and stores it locally.
 7. **Offline:** after the first load, the service worker (`sw.js`) caches the app shell and vocab files network-first, so flashcards/Words/matching keep working offline. AI suggestions need internet.
+
+### Ongoing development / deployments
+
+Keep working in this repo and deploy updates to the same linked Vercel project (do not create a new project or host):
+
+```bash
+npx vercel@latest --prod --yes
+```
+
+The production URL stays `https://hindi-learning-xi.vercel.app/flashcards.html` and the environment variables (`OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `APP_PASSCODE`) live in the Vercel project. `.vercel/project.json` and `.env.local` are gitignored. If pushing from a different machine, make sure the Git commit author email matches the Vercel account (CLI production deploys require the team owner's commit author on Hobby).
 
 ### CLI deploy alternative
 

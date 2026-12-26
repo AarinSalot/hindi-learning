@@ -233,6 +233,12 @@
       gap: 0.4rem;
     }
     button.btn:hover { filter: brightness(1.1); }
+    button.btn:focus-visible,
+    .custom-back-btn:focus-visible,
+    .word-flag:focus-visible,
+    .chip-remove:focus-visible,
+    .match-tile:focus-visible,
+    .match-target:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     button.btn.secondary {
       background: #334155;
       border: 1px solid #475569;
@@ -1415,6 +1421,73 @@
       if (!show) return;
       const count = state.sessionBase && state.sessionBase.length ? state.sessionBase.length : state.deck.length;
       el.customBannerText.textContent = `Custom practice · ${count} word${count === 1 ? "" : "s"}`;
+    }
+
+    function quizFocusRows() {
+      const rows = [];
+      if (!el.genderPanel.classList.contains("hidden")) {
+        const genderBtns = [...el.genderPanel.querySelectorAll(".gender-btn")].filter(
+          btn => !btn.disabled
+        );
+        if (genderBtns.length) rows.push(genderBtns);
+      }
+      if (!el.input.disabled) rows.push([el.input]);
+      const actions = [el.checkBtn, el.skip, el.override, el.next].filter(
+        btn => !btn.classList.contains("hidden") && !btn.disabled
+      );
+      if (actions.length) rows.push(actions);
+      return rows;
+    }
+
+    function handleQuizArrowKeys(e) {
+      if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return false;
+      const rows = quizFocusRows();
+      if (!rows.length) return false;
+      const active = document.activeElement;
+      const rowIndex = rows.findIndex(row => row.includes(active));
+      if (rowIndex === -1) {
+        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+          e.preventDefault();
+          rows[0][0].focus();
+          return true;
+        }
+        return false;
+      }
+      const row = rows[rowIndex];
+      const itemIndex = row.indexOf(active);
+
+      // On gender cards, ArrowDown chooses the focused gender and moves to the answer input.
+      if (
+        e.key === "ArrowDown" &&
+        active &&
+        active.classList.contains("gender-btn") &&
+        el.input.disabled &&
+        !state.genderChoice
+      ) {
+        e.preventDefault();
+        selectGender(active.dataset.gender);
+        return true;
+      }
+
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        const dir = e.key === "ArrowDown" ? 1 : -1;
+        const targetIndex = rowIndex + dir;
+        if (targetIndex < 0 || targetIndex >= rows.length) return false;
+        e.preventDefault();
+        const targetRow = rows[targetIndex];
+        const target = targetRow[Math.min(Math.max(itemIndex, 0), targetRow.length - 1)];
+        target.focus();
+        return true;
+      }
+
+      if (active !== el.input && row.length > 1) {
+        e.preventDefault();
+        const dir = e.key === "ArrowRight" ? 1 : -1;
+        const nextIndex = (itemIndex + dir + row.length) % row.length;
+        row[nextIndex].focus();
+        return true;
+      }
+      return false;
     }
 
     function setControls(mode) {
@@ -3420,6 +3493,8 @@
         if (clickShortcut(el.done, key)) e.preventDefault();
         return;
       }
+      if (state.mode !== "flashcards") return;
+      if (handleQuizArrowKeys(e)) return;
       if (e.key === "Enter" && e.shiftKey && !el.skip.classList.contains("hidden")) {
         e.preventDefault();
         skipCard();
@@ -3437,6 +3512,7 @@
         e.preventDefault();
         overrideCard();
       } else if (e.key === "Enter" && !el.next.classList.contains("hidden")) {
+        if (document.activeElement && document.activeElement.tagName === "BUTTON") return;
         e.preventDefault();
         nextCard();
       }
