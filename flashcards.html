@@ -209,6 +209,11 @@
       background: rgba(239,68,68,0.12);
       color: var(--wrong);
     }
+    .feedback.info {
+      display: block;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+    }
 
     .controls {
       display: flex;
@@ -297,6 +302,104 @@
       white-space: nowrap;
     }
     .custom-back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Drag & drop match */
+    .match-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.6rem;
+    }
+    .match-meta {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-bottom: 0.75rem;
+    }
+    .match-board { display: flex; flex-direction: column; gap: 0.85rem; }
+    .match-source {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      min-height: 3rem;
+      padding: 0.6rem;
+      background: #334155;
+      border: 1px dashed #475569;
+      border-radius: 12px;
+    }
+    .match-source:empty::before {
+      content: "All words matched!";
+      color: var(--muted);
+      font-size: 0.8rem;
+      align-self: center;
+      margin: auto;
+    }
+    .match-tile {
+      font-family: "Noto Sans Devanagari", "Inter", sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 0.5rem 0.75rem;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    .match-tile:active { cursor: grabbing; }
+    .match-tile.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.18); }
+    .match-tile.dragging { opacity: 0.45; }
+    .match-targets { display: flex; flex-direction: column; gap: 0.5rem; }
+    .match-target {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: #334155;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      min-height: 3rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .match-target .target-label {
+      color: var(--text);
+      font-family: "Noto Sans Devanagari", "Inter", sans-serif;
+      font-weight: 600;
+      font-size: 0.92rem;
+      word-break: break-word;
+    }
+    .match-target .target-slot {
+      color: var(--muted);
+      font-size: 0.75rem;
+      flex-shrink: 0;
+      text-align: right;
+    }
+    .match-target .target-slot.filled {
+      color: var(--correct);
+      font-family: "Noto Sans Devanagari", "Inter", sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .match-target.drop-hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .match-target.correct { border-color: var(--correct); background: rgba(34, 197, 94, 0.12); }
+    .match-target.wrong {
+      border-color: var(--wrong);
+      background: rgba(239, 68, 68, 0.12);
+      animation: match-shake 0.3s ease;
+    }
+    @keyframes match-shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    .match-round-done { margin-top: 1rem; text-align: center; }
+    .match-round-text { font-weight: 600; margin-bottom: 0.6rem; }
+    .match-done-panel { margin-top: 1.25rem; text-align: center; }
+    .match-done-panel h2 { margin-top: 0; }
 
     button.btn:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
 
@@ -739,7 +842,37 @@
       <div class="words-list" id="words-list"></div>
       <div class="words-actions">
         <button type="button" class="btn" id="words-practice-selected" disabled>Practice selected (0)</button>
+        <button type="button" class="btn secondary" id="words-match-selected" disabled>Drag &amp; drop match (0)</button>
         <button type="button" class="btn secondary" id="words-practice-flagged" disabled>Practice flagged (0)</button>
+      </div>
+    </div>
+
+    <div id="match" class="hidden">
+      <div class="match-head">
+        <div>
+          <div class="scenario-title">Drag &amp; drop match</div>
+          <div class="scenario-desc" id="match-desc"></div>
+        </div>
+        <button type="button" class="custom-back-btn" id="match-back">← Words</button>
+      </div>
+      <div class="match-meta" id="match-meta"></div>
+      <div class="match-board" id="match-board">
+        <div class="match-source" id="match-source"></div>
+        <div class="match-targets" id="match-targets"></div>
+      </div>
+      <div id="match-feedback" class="feedback"></div>
+      <div id="match-round-done" class="match-round-done hidden">
+        <div class="match-round-text" id="match-round-text"></div>
+        <button type="button" class="btn" id="match-next">Next round <span class="kbd-hint">↵</span></button>
+      </div>
+      <div id="match-done" class="match-done-panel hidden">
+        <h2>Match complete</h2>
+        <div class="big-score" id="match-final-score"></div>
+        <div id="match-summary" class="conv-summary"></div>
+        <div class="done-actions">
+          <button type="button" class="btn" id="match-again">Play again <span class="kbd-hint">R</span></button>
+          <button type="button" class="btn secondary" id="match-words">Back to Words <span class="kbd-hint">B</span></button>
+        </div>
       </div>
     </div>
   </div>
@@ -813,7 +946,8 @@
         wordSelection: Array.from(state.wordSelection),
         wordsMixMode: state.wordsMixMode,
         flash: null,
-        conv: null
+        conv: null,
+        match: state.match ? JSON.parse(JSON.stringify(state.match)) : null
       };
       if (state.deck.length) {
         snapshot.flash = {
@@ -875,6 +1009,8 @@
       wordsMixMode: false,
       draggedWordKey: null,
       lastDragEndAt: 0,
+      match: null,
+      matchDragKey: null,
       scenarios: [],
       selectedScenario: "",
       conv: {
@@ -962,7 +1098,24 @@
       wordsDropChips: document.getElementById("words-drop-chips"),
       customBanner: document.getElementById("custom-banner"),
       customBannerText: document.getElementById("custom-banner-text"),
-      customBack: document.getElementById("custom-back")
+      customBack: document.getElementById("custom-back"),
+      wordsMatchSelected: document.getElementById("words-match-selected"),
+      matchSection: document.getElementById("match"),
+      matchDesc: document.getElementById("match-desc"),
+      matchBack: document.getElementById("match-back"),
+      matchMeta: document.getElementById("match-meta"),
+      matchBoard: document.getElementById("match-board"),
+      matchSource: document.getElementById("match-source"),
+      matchTargets: document.getElementById("match-targets"),
+      matchFeedback: document.getElementById("match-feedback"),
+      matchRoundDone: document.getElementById("match-round-done"),
+      matchRoundText: document.getElementById("match-round-text"),
+      matchNext: document.getElementById("match-next"),
+      matchDone: document.getElementById("match-done"),
+      matchFinalScore: document.getElementById("match-final-score"),
+      matchSummary: document.getElementById("match-summary"),
+      matchAgain: document.getElementById("match-again"),
+      matchWords: document.getElementById("match-words")
     };
 
     const SHORTCUTS = {
@@ -2024,11 +2177,14 @@
     function updateModeChrome() {
       const isConv = state.mode === "conversation";
       const isWords = state.mode === "words";
+      const isMatch = state.mode === "match";
       el.modeSwitch.querySelectorAll("button").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.mode === state.mode);
+        const target = btn.dataset.mode;
+        const active = target === "words" ? (isWords || isMatch) : state.mode === target;
+        btn.classList.toggle("active", active);
       });
-      el.listSelect.classList.toggle("hidden", isConv);
-      el.dirSwitch.classList.toggle("hidden", isConv || isWords);
+      el.listSelect.classList.toggle("hidden", isConv || isMatch);
+      el.dirSwitch.classList.toggle("hidden", isConv || isWords || isMatch);
       el.scenarioSelect.classList.toggle("hidden", !isConv);
     }
 
@@ -2050,6 +2206,7 @@
         el.quiz.classList.add("hidden");
         el.done.classList.add("hidden");
         el.words.classList.add("hidden");
+        el.matchSection.classList.add("hidden");
         el.conversation.classList.remove("hidden");
         const restored = saved && saved.conv ? restoreConversation(saved.conv) : false;
         if (!restored) startConversation(state.selectedScenario);
@@ -2058,11 +2215,28 @@
         el.quiz.classList.add("hidden");
         el.done.classList.add("hidden");
         el.conversation.classList.add("hidden");
+        el.matchSection.classList.add("hidden");
         el.words.classList.remove("hidden");
         renderWordsView();
+      } else if (state.mode === "match") {
+        el.loading.classList.add("hidden");
+        el.quiz.classList.add("hidden");
+        el.done.classList.add("hidden");
+        el.conversation.classList.add("hidden");
+        el.words.classList.add("hidden");
+        el.matchSection.classList.remove("hidden");
+        const restoredMatch = saved && saved.match ? restoreMatch(saved.match) : false;
+        if (!restoredMatch) {
+          state.mode = "words";
+          updateModeChrome();
+          el.matchSection.classList.add("hidden");
+          el.words.classList.remove("hidden");
+          renderWordsView();
+        }
       } else {
         el.conversation.classList.add("hidden");
         el.words.classList.add("hidden");
+        el.matchSection.classList.add("hidden");
         el.loading.classList.add("hidden");
         if (state.deck.length) {
           if (state.index >= state.deck.length) {
@@ -2097,6 +2271,7 @@
         el.done.classList.add("hidden");
         el.loading.classList.add("hidden");
         el.words.classList.add("hidden");
+        el.matchSection.classList.add("hidden");
         el.conversation.classList.remove("hidden");
         if (!state.conv.scenario) {
           startConversation(state.selectedScenario);
@@ -2109,11 +2284,13 @@
         el.done.classList.add("hidden");
         el.loading.classList.add("hidden");
         el.conversation.classList.add("hidden");
+        el.matchSection.classList.add("hidden");
         el.words.classList.remove("hidden");
         renderWordsView();
       } else {
         el.conversation.classList.add("hidden");
         el.words.classList.add("hidden");
+        el.matchSection.classList.add("hidden");
         if (state.deck.length) {
           if (state.lastFlashView === "done" || state.index >= state.deck.length) {
             el.quiz.classList.add("hidden");
@@ -2361,6 +2538,9 @@
       const failedCount = cards.filter(isFailedCard).length;
       el.wordsPracticeSelected.disabled = selectedCount === 0;
       el.wordsPracticeSelected.textContent = `Practice selected (${selectedCount})`;
+      el.wordsMatchSelected.disabled = selectedCount < 2;
+      el.wordsMatchSelected.textContent = `Drag & drop match (${selectedCount})`;
+      el.wordsMatchSelected.title = selectedCount < 2 ? "Select at least 2 words" : "Match selected words by dragging";
       el.wordsPracticeFlagged.disabled = flaggedCount === 0;
       el.wordsPracticeFlagged.textContent = `Practice flagged (${flaggedCount})`;
       el.wordsSelectFailed.disabled = failedCount === 0;
@@ -2396,10 +2576,272 @@
       updateModeChrome();
       el.conversation.classList.add("hidden");
       el.words.classList.add("hidden");
+      el.matchSection.classList.add("hidden");
       el.loading.classList.add("hidden");
       el.done.classList.add("hidden");
       el.quiz.classList.remove("hidden");
       startSession(cards, { custom: true });
+    }
+
+    function chunkCards(cards, size) {
+      const out = [];
+      for (let i = 0; i < cards.length; i += size) {
+        out.push(cards.slice(i, i + size));
+      }
+      return out;
+    }
+
+    function matchCurrentRound() {
+      if (!state.match || !Array.isArray(state.match.rounds)) return [];
+      return state.match.rounds[state.match.roundIndex] || [];
+    }
+
+    function matchSideText(card, side) {
+      if (state.direction === "hi-en") {
+        return side === "source" ? card[0] : card[1];
+      }
+      return side === "source" ? card[1] : card[0];
+    }
+
+    function startMatch(cards) {
+      const unique = uniqueCards(cards || []);
+      if (unique.length < 2) return;
+      const shuffled = shuffleNoRepeat(unique);
+      state.match = {
+        cards: unique,
+        rounds: chunkCards(shuffled, 6),
+        roundIndex: 0,
+        matched: [],
+        attempts: 0,
+        wrong: 0,
+        done: false,
+        selectedKey: null
+      };
+      state.matchDragKey = null;
+      state.mode = "match";
+      updateModeChrome();
+      el.words.classList.add("hidden");
+      el.conversation.classList.add("hidden");
+      el.quiz.classList.add("hidden");
+      el.done.classList.add("hidden");
+      el.loading.classList.add("hidden");
+      el.matchSection.classList.remove("hidden");
+      el.matchBoard.classList.remove("hidden");
+      el.matchDone.classList.add("hidden");
+      el.matchRoundDone.classList.add("hidden");
+      el.matchFeedback.textContent = "";
+      el.matchFeedback.className = "feedback";
+      renderMatchBoard();
+      updateCustomBanner();
+      saveAppState();
+    }
+
+    function updateMatchMeta() {
+      if (!state.match) return;
+      const m = state.match;
+      const round = matchCurrentRound();
+      const dirLabel = state.direction === "hi-en" ? "Hindi → English" : "English → Hindi";
+      el.matchMeta.textContent = `${dirLabel} · Round ${m.roundIndex + 1}/${m.rounds.length} · ${m.matched.length}/${round.length} matched`;
+    }
+
+    function renderMatchBoard() {
+      if (!state.match) return;
+      const m = state.match;
+      const round = matchCurrentRound();
+      el.matchDesc.textContent = state.direction === "hi-en"
+        ? "Drag each Hindi word onto its English meaning — or tap a word, then tap its meaning."
+        : "Drag each English word onto its Hindi meaning — or tap a word, then tap its meaning.";
+      el.matchBoard.classList.remove("hidden");
+      el.matchDone.classList.add("hidden");
+      el.matchRoundDone.classList.add("hidden");
+      el.matchSource.innerHTML = "";
+      el.matchTargets.innerHTML = "";
+      updateMatchMeta();
+
+      const matchedSet = new Set(m.matched);
+      const sourceCards = shuffleNoRepeat(round.filter(card => !matchedSet.has(flagKey(card))));
+      const targetCards = shuffleNoRepeat(round.slice());
+
+      sourceCards.forEach(card => {
+        const key = flagKey(card);
+        const tile = document.createElement("div");
+        tile.className = "match-tile" + (m.selectedKey === key ? " selected" : "");
+        tile.draggable = true;
+        tile.dataset.key = key;
+        tile.textContent = matchSideText(card, "source");
+        el.matchSource.appendChild(tile);
+      });
+
+      targetCards.forEach(card => {
+        const key = flagKey(card);
+        const isMatched = matchedSet.has(key);
+        const target = document.createElement("div");
+        target.className = "match-target" + (isMatched ? " correct" : "");
+        target.dataset.key = key;
+        const label = document.createElement("span");
+        label.className = "target-label";
+        label.textContent = matchSideText(card, "target");
+        const slot = document.createElement("span");
+        slot.className = "target-slot" + (isMatched ? " filled" : "");
+        slot.textContent = isMatched ? `✓ ${matchSideText(card, "source")}` : "drop here";
+        target.appendChild(label);
+        target.appendChild(slot);
+        el.matchTargets.appendChild(target);
+      });
+
+      if (m.done) {
+        renderMatchDone();
+        return;
+      }
+      const roundComplete = round.length > 0 && m.matched.length >= round.length;
+      if (roundComplete) {
+        if (m.roundIndex < m.rounds.length - 1) {
+          el.matchRoundDone.classList.remove("hidden");
+          el.matchRoundText.textContent = `Round ${m.roundIndex + 1} complete!`;
+        } else {
+          finishMatch();
+        }
+      }
+    }
+
+    function findMatchCard(key) {
+      const round = matchCurrentRound();
+      return round.find(card => flagKey(card) === key) || null;
+    }
+
+    function attemptMatch(sourceKey, targetKey) {
+      if (!state.match || state.match.done) return;
+      const m = state.match;
+      if (!sourceKey || !targetKey) return;
+      if (m.matched.includes(targetKey)) return;
+      const sourceCard = findMatchCard(sourceKey);
+      if (!sourceCard) return;
+      const sourceEl = [...el.matchSource.querySelectorAll(".match-tile")].find(t => t.dataset.key === sourceKey);
+      const targetEl = [...el.matchTargets.querySelectorAll(".match-target")].find(t => t.dataset.key === targetKey);
+      m.attempts++;
+
+      if (sourceKey === targetKey) {
+        m.matched.push(targetKey);
+        m.selectedKey = null;
+        if (sourceEl) sourceEl.remove();
+        if (targetEl) {
+          targetEl.classList.remove("wrong", "drop-hover");
+          targetEl.classList.add("correct");
+          const slot = targetEl.querySelector(".target-slot");
+          if (slot) {
+            slot.className = "target-slot filled";
+            slot.textContent = `✓ ${matchSideText(sourceCard, "source")}`;
+          }
+        }
+        el.matchFeedback.textContent = "✓ Matched!";
+        el.matchFeedback.className = "feedback correct";
+        flashcardsAPI.recordAttempt(sourceCard, state.direction, true);
+        updateMatchMeta();
+        checkMatchRoundComplete();
+      } else {
+        m.wrong++;
+        m.selectedKey = null;
+        el.matchSource.querySelectorAll(".match-tile.selected").forEach(t => t.classList.remove("selected"));
+        if (sourceEl) sourceEl.classList.remove("dragging");
+        if (targetEl) {
+          targetEl.classList.remove("drop-hover", "correct");
+          targetEl.classList.add("wrong");
+          setTimeout(() => targetEl.classList.remove("wrong"), 350);
+        }
+        el.matchFeedback.textContent = "✗ Not a match — try again.";
+        el.matchFeedback.className = "feedback wrong";
+        flashcardsAPI.recordAttempt(sourceCard, state.direction, false);
+        updateMatchMeta();
+      }
+      saveAppState();
+    }
+
+    function checkMatchRoundComplete() {
+      const m = state.match;
+      if (!m) return;
+      const round = matchCurrentRound();
+      if (m.matched.length < round.length) return;
+      if (m.roundIndex < m.rounds.length - 1) {
+        el.matchRoundDone.classList.remove("hidden");
+        el.matchRoundText.textContent = `Round ${m.roundIndex + 1} complete!`;
+      } else {
+        finishMatch();
+      }
+    }
+
+    function nextMatchRound() {
+      const m = state.match;
+      if (!m || m.done) return;
+      const round = matchCurrentRound();
+      if (m.matched.length < round.length) return;
+      if (m.roundIndex >= m.rounds.length - 1) return;
+      m.roundIndex++;
+      m.matched = [];
+      m.selectedKey = null;
+      el.matchRoundDone.classList.add("hidden");
+      el.matchFeedback.textContent = "";
+      el.matchFeedback.className = "feedback";
+      renderMatchBoard();
+      saveAppState();
+    }
+
+    function finishMatch() {
+      const m = state.match;
+      if (!m) return;
+      m.done = true;
+      m.selectedKey = null;
+      el.matchRoundDone.classList.add("hidden");
+      el.matchFeedback.textContent = "";
+      el.matchFeedback.className = "feedback";
+      renderMatchDone();
+      saveAppState();
+    }
+
+    function renderMatchDone() {
+      const m = state.match;
+      if (!m) return;
+      const totalWords = m.cards.length;
+      const totalAttempts = m.attempts || totalWords;
+      const accuracy = totalAttempts ? Math.round((100 * totalWords) / totalAttempts) : 100;
+      const dirLabel = state.direction === "hi-en" ? "Hindi → English" : "English → Hindi";
+      el.matchMeta.textContent = `${dirLabel} · ${totalWords} words matched`;
+      el.matchBoard.classList.add("hidden");
+      el.matchFinalScore.innerHTML = `${accuracy}%<span>${totalWords}/${totalAttempts} attempts</span>`;
+      el.matchSummary.innerHTML = "";
+      const note = document.createElement("div");
+      note.className = "scenario-desc";
+      note.textContent = m.wrong
+        ? `${m.wrong} mistake${m.wrong === 1 ? "" : "s"} — फिर से अभ्यास कीजिए!`
+        : "Perfect match! बहुत बढ़िया!";
+      el.matchSummary.appendChild(note);
+      el.matchDone.classList.remove("hidden");
+      updateCustomBanner();
+    }
+
+    function restoreMatch(savedMatch) {
+      if (!savedMatch || typeof savedMatch !== "object") return false;
+      const cards = Array.isArray(savedMatch.cards)
+        ? savedMatch.cards.filter(c => Array.isArray(c) && c.length >= 2)
+        : [];
+      if (cards.length < 2) return false;
+      const rounds = Array.isArray(savedMatch.rounds) && savedMatch.rounds.length
+        ? savedMatch.rounds
+        : chunkCards(cards, 6);
+      state.match = {
+        cards,
+        rounds,
+        roundIndex: Math.max(0, Math.min(Number(savedMatch.roundIndex) || 0, rounds.length - 1)),
+        matched: Array.isArray(savedMatch.matched) ? savedMatch.matched : [],
+        attempts: Number(savedMatch.attempts) || 0,
+        wrong: Number(savedMatch.wrong) || 0,
+        done: !!savedMatch.done,
+        selectedKey: null
+      };
+      el.matchBoard.classList.remove("hidden");
+      el.matchDone.classList.add("hidden");
+      el.matchRoundDone.classList.add("hidden");
+      renderMatchBoard();
+      return true;
     }
 
     el.wordsList.addEventListener("change", e => {
@@ -2550,6 +2992,85 @@
 
     el.wordsPracticeSelected.addEventListener("click", () => practiceCardList(currentSelectedWordCards()));
     el.wordsPracticeFlagged.addEventListener("click", () => practiceCardList(currentFlaggedWordCards()));
+    el.wordsMatchSelected.addEventListener("click", () => startMatch(currentSelectedWordCards()));
+
+    el.matchBack.addEventListener("click", () => setMode("words"));
+    el.matchNext.addEventListener("click", nextMatchRound);
+    el.matchAgain.addEventListener("click", () => {
+      if (state.match && state.match.cards) startMatch(state.match.cards);
+    });
+    el.matchWords.addEventListener("click", () => setMode("words"));
+
+    el.matchSource.addEventListener("dragstart", e => {
+      const tile = e.target.closest(".match-tile");
+      if (!tile) return;
+      state.matchDragKey = tile.dataset.key;
+      tile.classList.add("dragging");
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move";
+        try {
+          e.dataTransfer.setData("text/plain", state.matchDragKey);
+        } catch {}
+      }
+    });
+
+    el.matchSource.addEventListener("dragend", e => {
+      const tile = e.target.closest(".match-tile");
+      if (tile) tile.classList.remove("dragging");
+      state.matchDragKey = null;
+      el.matchTargets.querySelectorAll(".match-target.drop-hover").forEach(t => t.classList.remove("drop-hover"));
+    });
+
+    el.matchSource.addEventListener("click", e => {
+      const tile = e.target.closest(".match-tile");
+      if (!tile || !state.match || state.match.done) return;
+      const key = tile.dataset.key;
+      state.match.selectedKey = state.match.selectedKey === key ? null : key;
+      el.matchSource.querySelectorAll(".match-tile").forEach(t => {
+        t.classList.toggle("selected", t.dataset.key === state.match.selectedKey);
+      });
+      if (state.match.selectedKey) {
+        el.matchFeedback.textContent = "Now tap the matching meaning.";
+        el.matchFeedback.className = "feedback info";
+      } else {
+        el.matchFeedback.textContent = "";
+        el.matchFeedback.className = "feedback";
+      }
+    });
+
+    el.matchTargets.addEventListener("dragover", e => {
+      const target = e.target.closest(".match-target");
+      if (!target || target.classList.contains("correct") || !state.matchDragKey) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+      target.classList.add("drop-hover");
+    });
+
+    el.matchTargets.addEventListener("dragleave", e => {
+      const target = e.target.closest(".match-target");
+      if (target && !target.contains(e.relatedTarget)) target.classList.remove("drop-hover");
+    });
+
+    el.matchTargets.addEventListener("drop", e => {
+      const target = e.target.closest(".match-target");
+      if (!target) return;
+      e.preventDefault();
+      target.classList.remove("drop-hover");
+      const sourceKey = state.matchDragKey || (e.dataTransfer && e.dataTransfer.getData("text/plain"));
+      state.matchDragKey = null;
+      attemptMatch(sourceKey, target.dataset.key);
+    });
+
+    el.matchTargets.addEventListener("click", e => {
+      const target = e.target.closest(".match-target");
+      if (!target || !state.match || state.match.done || target.classList.contains("correct")) return;
+      if (!state.match.selectedKey) {
+        el.matchFeedback.textContent = "Tap a word first, then tap its matching meaning.";
+        el.matchFeedback.className = "feedback info";
+        return;
+      }
+      attemptMatch(state.match.selectedKey, target.dataset.key);
+    });
 
     el.stats.addEventListener("click", e => {
       const btn = e.target.closest(".card-flag");
@@ -2599,6 +3120,25 @@
     document.addEventListener("keydown", e => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const key = e.key.toLowerCase();
+      if (state.mode === "match") {
+        if (!state.match) return;
+        if (state.match.done) {
+          if (key === "r") {
+            e.preventDefault();
+            startMatch(state.match.cards);
+          } else if (key === "b" || e.key === "Escape") {
+            e.preventDefault();
+            setMode("words");
+          }
+        } else if (e.key === "Enter" && !el.matchRoundDone.classList.contains("hidden")) {
+          e.preventDefault();
+          nextMatchRound();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          setMode("words");
+        }
+        return;
+      }
       if (state.mode === "conversation") {
         if (state.conv.done) {
           if (clickShortcut(el.convDoneActions, key)) e.preventDefault();
@@ -2645,7 +3185,7 @@
         state.selectedList = typeof saved.selectedList === "string" ? saved.selectedList : "";
         state.selectedScenario =
           typeof saved.selectedScenario === "string" ? saved.selectedScenario : "";
-        state.mode = ["conversation", "words"].includes(saved.mode) ? saved.mode : "flashcards";
+        state.mode = ["conversation", "words", "match"].includes(saved.mode) ? saved.mode : "flashcards";
         state.lastFlashView = saved.lastFlashView === "done" ? "done" : "quiz";
         state.wordSelection = new Set(
           Array.isArray(saved.wordSelection) ? saved.wordSelection : []
