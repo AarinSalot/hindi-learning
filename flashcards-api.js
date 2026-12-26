@@ -123,22 +123,25 @@
       : (await loadLists())
           .filter((f) => f !== "all-words.txt")
           .map((f) => VOCAB_DIR + toFile(f));
-    const cards = [];
-    for (const file of files) {
-      try {
-        const res = await fetch(file);
-        if (!res.ok) continue;
-        const text = await res.text();
-        for (let line of text.split("\n")) {
-          line = line.trim();
-          if (!line || line.startsWith("#")) continue;
-          const parts = line.split("|");
-          if (parts.length < 2) continue;
-          cards.push([parts[0].trim(), parts.slice(1).join("|").trim()]);
-        }
-      } catch {}
-    }
-    return cards;
+    const results = await Promise.all(
+      files.map(async (file) => {
+        const cards = [];
+        try {
+          const res = await fetch(file);
+          if (!res.ok) return cards;
+          const text = await res.text();
+          for (let line of text.split("\n")) {
+            line = line.trim();
+            if (!line || line.startsWith("#")) continue;
+            const parts = line.split("|");
+            if (parts.length < 2) continue;
+            cards.push([parts[0].trim(), parts.slice(1).join("|").trim()]);
+          }
+        } catch {}
+        return cards;
+      })
+    );
+    return results.flat();
   }
 
   async function recordAttempt(card, direction, correct, override) {
