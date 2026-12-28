@@ -142,6 +142,7 @@
     }
     .prompt {
       font-family: "Noto Sans Devanagari", "Inter", sans-serif;
+      overflow-wrap: anywhere;
       font-size: 2.4rem;
       font-weight: 700;
       line-height: 1.35;
@@ -154,6 +155,28 @@
       background: rgba(56, 189, 248, 0.35);
       color: #fff;
     }
+    .speak-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      align-self: center;
+      margin-top: 0.9rem;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 0.35rem 0.7rem;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .speak-btn:hover { background: rgba(56, 189, 248, 0.22); }
+    .speak-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .speak-btn.feedback-speak { display: flex; margin: -0.35rem auto 1rem; }
 
     .gender-panel {
       background: #334155;
@@ -208,9 +231,12 @@
       display: flex;
       gap: 0.75rem;
       margin-bottom: 0.75rem;
+      width: 100%;
     }
+    .answer-row .btn { flex-shrink: 0; }
     input[type="text"], input[type="password"] {
       flex: 1;
+      min-width: 0;
       font: inherit;
       font-size: 1rem;
       padding: 0.85rem 1rem;
@@ -816,6 +842,7 @@
       <div class="card">
         <div class="label" id="side-label">Hindi</div>
         <div class="prompt" id="prompt"></div>
+        <button type="button" class="speak-btn hidden" id="prompt-speak" aria-label="Listen in Hindi" title="Listen in Hindi">🔊 Listen</button>
       </div>
 
       <div id="gender-panel" class="gender-panel hidden" role="group" aria-label="Noun gender">
@@ -832,6 +859,7 @@
       </form>
 
       <div id="feedback" class="feedback"></div>
+      <button type="button" class="speak-btn feedback-speak hidden" id="feedback-speak" aria-label="Listen to the Hindi answer" title="Listen to the Hindi answer">🔊 Listen</button>
 
       <div class="controls">
         <span class="score" id="score"></span>
@@ -1135,6 +1163,8 @@
       dirSwitch: document.getElementById("dir-switch"),
       sideLabel: document.getElementById("side-label"),
       prompt: document.getElementById("prompt"),
+      promptSpeak: document.getElementById("prompt-speak"),
+      feedbackSpeak: document.getElementById("feedback-speak"),
       genderPanel: document.getElementById("gender-panel"),
       form: document.getElementById("answer-form"),
       input: document.getElementById("answer"),
@@ -1328,6 +1358,74 @@
       updateCard();
     }
 
+    function speechSupported() {
+      return typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+    }
+
+    function getHindiVoice() {
+      if (!speechSupported()) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const hindi = voices.filter(v => /^hi(?:[-_]|$)/i.test(v.lang || ""));
+      if (!hindi.length) return null;
+      return (
+        hindi.find(v => v.localService) ||
+        hindi.find(v => /lekha|swara|kalpana|hemant/i.test(v.name || "")) ||
+        hindi[0]
+      );
+    }
+
+    function stopHindiSpeech() {
+      if (!speechSupported()) return;
+      try {
+        window.speechSynthesis.cancel();
+      } catch {}
+    }
+
+    function speakHindi(text) {
+      if (!speechSupported() || !text) return false;
+      stopHindiSpeech();
+      try {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "hi-IN";
+        utterance.rate = 0.85;
+        const voice = getHindiVoice();
+        if (voice) utterance.voice = voice;
+        window.speechSynthesis.speak(utterance);
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function configureSpeakButton(btn, text) {
+      if (!btn) return;
+      const supported = speechSupported() && /[\u0900-\u097F]/.test(text || "");
+      btn.classList.toggle("hidden", !supported);
+      if (!supported) return;
+      btn.dataset.text = text;
+      const hasHindiVoice = !!getHindiVoice();
+      const label = hasHindiVoice
+        ? "Listen in Hindi"
+        : "Hindi voice not installed — Settings → Accessibility → Spoken Content → Voices → Hindi";
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
+    }
+
+    if (speechSupported()) {
+      try {
+        window.speechSynthesis.onvoiceschanged = () => {};
+      } catch {}
+    }
+
+    el.promptSpeak.addEventListener("click", () => {
+      speakHindi(el.promptSpeak.dataset.text || "");
+    });
+
+    el.feedbackSpeak.addEventListener("click", () => {
+      speakHindi(el.feedbackSpeak.dataset.text || "");
+    });
+
     function cardGender(english) {
       if (/\((?:n\.)?m\.\)/i.test(english || "")) return "m";
       if (/\((?:n\.)?f\.\)/i.test(english || "")) return "f";
@@ -1343,7 +1441,7 @@
       state.currentGender = gender;
       state.genderChoice = null;
       el.genderPanel.classList.toggle("hidden", !gender);
-      el.input.placeholder = gender ? "Choose gender first" : "Type your answer";
+      el.input.placeholder = gender ? "Choose gender" : "Type your answer";
       el.genderPanel.querySelectorAll(".gender-btn").forEach(btn => {
         btn.disabled = false;
         btn.classList.remove("selected", "correct", "wrong");
@@ -1396,7 +1494,11 @@
       const [hindi, english] = state.deck[state.index];
       const isHiEn = state.direction === "hi-en";
       el.sideLabel.textContent = isHiEn ? "Hindi" : "English";
+      stopHindiSpeech();
       el.prompt.textContent = isHiEn ? hindi : english;
+      configureSpeakButton(el.promptSpeak, isHiEn ? hindi : "");
+      el.feedbackSpeak.classList.add("hidden");
+      el.feedbackSpeak.dataset.text = "";
       el.input.value = "";
       el.feedback.textContent = "";
       el.feedback.className = "feedback";
@@ -1567,6 +1669,9 @@
         if (gender && !genderOk) el.override.classList.add("hidden");
       }
 
+      if (state.direction === "en-hi") {
+        configureSpeakButton(el.feedbackSpeak, card[0]);
+      }
       el.score.textContent = `${state.index + 1}/${state.deck.length} · ${state.correct} correct`;
     }
 
@@ -1583,6 +1688,7 @@
       logStat(card, true, false);
       el.feedback.textContent = "✓ Overridden to correct.";
       el.feedback.className = "feedback correct";
+      if (state.direction === "en-hi") configureSpeakButton(el.feedbackSpeak, card[0]);
       setControls("correct");
       el.score.textContent = `${state.index + 1}/${state.deck.length} · ${state.correct} correct`;
     }
@@ -1603,10 +1709,12 @@
       logStat(card, false, elapsed > SLOW_THRESHOLD_MS);
       el.feedback.textContent = `Skipped. Answer: ${back}`;
       el.feedback.className = "feedback wrong";
+      if (state.direction === "en-hi") configureSpeakButton(el.feedbackSpeak, card[0]);
       setControls("wrong");
     }
 
     function showDone() {
+      stopHindiSpeech();
       el.quiz.classList.add("hidden");
       el.done.classList.remove("hidden");
       const pct = state.deck.length ? Math.round(100 * state.correct / state.deck.length) : 0;
@@ -2588,6 +2696,7 @@
 
     function setMode(mode) {
       if (mode === state.mode) return;
+      stopHindiSpeech();
       if (state.mode === "flashcards") {
         state.lastFlashView = !el.done.classList.contains("hidden") ? "done" : "quiz";
       }
