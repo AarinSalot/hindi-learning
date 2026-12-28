@@ -213,6 +213,7 @@ vercel --prod
 - OpenRouter key lives only in server env vars; the HTTP handlers no longer accept a key from the browser.
 - `APP_PASSCODE` gates `/api/conversation-feedback` with constant-time comparison; the browser sends it via `X-App-Passcode` header and stores it only in `localStorage`. On Vercel the endpoint **fails closed** if `APP_PASSCODE` is missing (returns 503) so the AI key cannot be used without the passcode.
 - Feedback requests are capped to 200 KB / 30 transcript turns, per-IP best-effort rate limited (20 requests / 10 min), and return 401/429 JSON on rejection.
+- Not search-engine indexed: `robots.txt` disallows all crawling, `X-Robots-Tag: noindex, nofollow, noarchive` is sent on every response, and `flashcards.html` has a noindex meta tag.
 - Security headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, restrictive `Permissions-Policy`, and HSTS over HTTPS; API responses are `Cache-Control: no-store`.
 - Static file allowlist + Flask `static_folder=None` prevents serving Python source, tests, SQLite, logs, or env files.
 - Vercel terminates HTTPS automatically; keep the OpenRouter key spend cap set as a second layer.

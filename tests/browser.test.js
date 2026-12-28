@@ -162,6 +162,7 @@ assert.ok(html.includes("selectGender"));
 assert.ok(html.includes("Esc"));
 assert.ok(html.includes("Shift+↵"));
 assert.ok(html.includes("manifest.webmanifest"));
+assert.ok(html.includes('name="robots" content="noindex, nofollow, noarchive"'));
 assert.ok(html.includes("serviceWorker"));
 assert.ok(html.includes("renderPasscodePrompt"));
 assert.ok(html.includes("X-App-Passcode"));

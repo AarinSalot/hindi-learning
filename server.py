@@ -42,6 +42,7 @@ PUBLIC_STATIC_FILES = {
     "conversation-data.js",
     "manifest.webmanifest",
     "sw.js",
+    "robots.txt",
 }
 
 
@@ -103,6 +104,7 @@ def add_security_headers(response):
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "no-referrer")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    response.headers.setdefault("X-Robots-Tag", "noindex, nofollow, noarchive")
     if request.is_secure or request.headers.get("X-Forwarded-Proto") == "https":
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     if request.path.startswith("/api/"):

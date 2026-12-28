@@ -84,6 +84,7 @@ class TestServer(unittest.TestCase):
         res = self.client.get("/api/health")
         self.assertEqual(res.headers.get("X-Content-Type-Options"), "nosniff")
         self.assertEqual(res.headers.get("X-Frame-Options"), "DENY")
+        self.assertEqual(res.headers.get("X-Robots-Tag"), "noindex, nofollow, noarchive")
 
     def test_static_allowlist_and_pwa_assets(self):
         self.assertEqual(self.client.get("/flashcards.html").status_code, 200)
@@ -91,6 +92,9 @@ class TestServer(unittest.TestCase):
         self.assertEqual(self.client.get("/sw.js").status_code, 200)
         self.assertEqual(self.client.get("/icons/icon-192.png").status_code, 200)
         self.assertEqual(self.client.get("/vocab/lists.txt").status_code, 200)
+        robots = self.client.get("/robots.txt")
+        self.assertEqual(robots.status_code, 200)
+        self.assertIn("Disallow: /", robots.get_data(as_text=True))
         self.assertEqual(self.client.get("/server.py").status_code, 404)
         self.assertEqual(self.client.get("/ai_feedback.py").status_code, 404)
         self.assertEqual(self.client.get("/static/server.py").status_code, 404)
