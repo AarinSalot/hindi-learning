@@ -89,6 +89,7 @@ pkill -f "PORT=5001 python3 server.py"
 - [ ] Correct answers show green feedback with elapsed time.
 - [ ] Wrong answers show the correct answer and reveal "I was right" (`O`).
 - [ ] Skip (`Shift+Enter`, works while typing) and Next (`Enter`) work.
+- [ ] Back button returns to the previous flashcard, restores session score/missed/stats, hides at card 1, works via `B` when not typing, and persists after refresh.
 - [ ] Up/Down arrows move focus between gender → text input → Check/Skip (or Override/Next); Left/Right switch options/buttons; Enter activates focused button.
 - [ ] 🔊 Listen speaks the Hindi prompt in Hindi → English (and the Hindi answer after answering in English → Hindi) via Web Speech API; hidden if unsupported.
 - [ ] Done-screen shortcuts work: `R` Start over current set, `W` Whole list (for subset/custom sessions), `M` Retry missed, `F` Review flagged, `C` combined; conversation `R`/`B`/`N`.

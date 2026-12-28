@@ -171,6 +171,8 @@ assert.ok(html.includes("quizFocusRows"));
 assert.ok(html.includes('id="prompt-speak"'));
 assert.ok(html.includes("speakHindi"));
 assert.ok(html.includes('id="feedback-speak"'));
+assert.ok(html.includes('id="flash-back"'));
+assert.ok(html.includes("goBackFlashCard"));
 assert.ok(html.includes("/api/conversation-feedback"));
 assert.ok(html.includes("AI सुझाव"));
 assert.ok(html.includes("hindi-flashcards-state-v1"));

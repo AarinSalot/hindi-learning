@@ -308,6 +308,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .action-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      justify-content: flex-end;
     }
     .score { color: var(--muted); font-size: 0.875rem; }
 
@@ -864,6 +872,7 @@
       <div class="controls">
         <span class="score" id="score"></span>
         <div class="action-btns">
+          <button type="button" class="btn secondary hidden" id="flash-back">← Back <span class="kbd-hint">B</span></button>
           <button type="button" class="btn secondary hidden" id="skip">Skip <span class="kbd-hint">Shift+↵</span></button>
           <button type="button" class="btn secondary hidden" id="override">I was right <span class="kbd-hint">O</span></button>
           <button type="button" class="btn hidden" id="next">Next <span class="kbd-hint">↵</span></button>
@@ -1080,7 +1089,8 @@
           correct: state.correct,
           wrong: state.wrong,
           slowCards: state.slowCards,
-          stats: state.stats
+          stats: state.stats,
+          history: state.flashHistory || []
         };
       }
       if (state.conv.scenario) {
@@ -1109,6 +1119,8 @@
       deck: [],
       sessionBase: [],
       customPractice: false,
+      flashHistory: [],
+      currentFlashSnapshot: null,
       index: 0,
       correct: 0,
       wrong: [],
@@ -1170,6 +1182,7 @@
       input: document.getElementById("answer"),
       feedback: document.getElementById("feedback"),
       score: document.getElementById("score"),
+      flashBack: document.getElementById("flash-back"),
       skip: document.getElementById("skip"),
       override: document.getElementById("override"),
       next: document.getElementById("next"),
@@ -1301,6 +1314,8 @@
       state.stats = [];
       state.wordSelection = new Set();
       state.wordsMixMode = false;
+      state.flashHistory = [];
+      state.currentFlashSnapshot = null;
       saveAppState();
       loadCards();
     });
@@ -1346,6 +1361,8 @@
       const cards = reviewCards && reviewCards.length ? reviewCards : state.allCards;
       state.sessionBase = cards.slice();
       state.customPractice = options.custom === true;
+      state.flashHistory = [];
+      state.currentFlashSnapshot = null;
       state.deck = shuffleNoRepeat(cards);
       state.index = 0;
       state.wrong = [];
@@ -1486,6 +1503,36 @@
       selectGender(btn.dataset.gender);
     });
 
+    function captureFlashSnapshot() {
+      return {
+        index: state.index,
+        correct: state.correct,
+        wrongLen: state.wrong.length,
+        slowLen: state.slowCards.length,
+        statsLen: state.stats.length
+      };
+    }
+
+    function updateFlashBackButton() {
+      const canBack = !!(state.flashHistory && state.flashHistory.length);
+      el.flashBack.classList.toggle("hidden", !canBack);
+    }
+
+    function goBackFlashCard() {
+      if (!state.flashHistory || !state.flashHistory.length) return;
+      stopHindiSpeech();
+      const snap = state.flashHistory.pop();
+      state.index = snap.index;
+      state.correct = snap.correct;
+      state.wrong = state.wrong.slice(0, snap.wrongLen);
+      state.slowCards = state.slowCards.slice(0, snap.slowLen);
+      state.stats = state.stats.slice(0, snap.statsLen);
+      el.done.classList.add("hidden");
+      el.quiz.classList.remove("hidden");
+      updateCard();
+      saveAppState();
+    }
+
     function updateCard() {
       if (state.index >= state.deck.length) {
         showDone();
@@ -1514,6 +1561,8 @@
       state.activeMs = 0;
       state.activeTimer = performance.now();
       state.lastFlashView = "quiz";
+      state.currentFlashSnapshot = captureFlashSnapshot();
+      updateFlashBackButton();
       updateCustomBanner();
       saveAppState();
     }
@@ -1535,7 +1584,7 @@
         if (genderBtns.length) rows.push(genderBtns);
       }
       if (!el.input.disabled) rows.push([el.input]);
-      const actions = [el.checkBtn, el.skip, el.override, el.next].filter(
+      const actions = [el.flashBack, el.checkBtn, el.skip, el.override, el.next].filter(
         btn => !btn.classList.contains("hidden") && !btn.disabled
       );
       if (actions.length) rows.push(actions);
@@ -1694,6 +1743,12 @@
     }
 
     function nextCard() {
+      if (
+        state.currentFlashSnapshot &&
+        state.currentFlashSnapshot.index === state.index
+      ) {
+        state.flashHistory.push(state.currentFlashSnapshot);
+      }
       state.index++;
       updateCard();
     }
@@ -2638,6 +2693,7 @@
         state.wrong = Array.isArray(f.wrong) ? f.wrong : [];
         state.slowCards = Array.isArray(f.slowCards) ? f.slowCards : [];
         state.stats = Array.isArray(f.stats) ? f.stats : [];
+        state.flashHistory = Array.isArray(f.history) ? f.history : [];
       }
       updateModeChrome();
       if (state.mode === "conversation") {
@@ -3534,6 +3590,7 @@
     });
 
     el.form.addEventListener("submit", submitAnswer);
+    el.flashBack.addEventListener("click", goBackFlashCard);
     el.skip.addEventListener("click", skipCard);
     el.override.addEventListener("click", overrideCard);
     el.next.addEventListener("click", nextCard);
@@ -3618,6 +3675,9 @@
       if (e.key === "Escape" && !el.skip.classList.contains("hidden")) {
         e.preventDefault();
         skipCard();
+      } else if (key === "b" && !el.flashBack.classList.contains("hidden") && document.activeElement !== el.input) {
+        e.preventDefault();
+        goBackFlashCard();
       } else if (key === "o" && !el.override.classList.contains("hidden") && document.activeElement !== el.input) {
         e.preventDefault();
         overrideCard();
