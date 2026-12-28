@@ -1,0 +1,12 @@
+# Possessive adjectives and pronouns
+# Format: Hindi | English meaning
+
+मेरा | My (adj.)
+हमारा | Our (adj.)
+तेरा | Your (adj.)
+तुम्हारा | Your (adj.)
+आपका | Your (adj.)
+इसका / उसका | His / Her (adj.)
+इनका / उनका | Their (adj.)
+किसका | Whose (for singular) (adj.)
+किनका | Whose (for plural) (adj.)

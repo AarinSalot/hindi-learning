@@ -1,0 +1,14 @@
+# People and professions
+# Format: Hindi | English meaning
+
+अभियंता | Engineer (n.m.)
+महिला | Woman (n.f.)
+पुरुष | Man (n.m.)
+अध्यापिका | Female teacher (n.f.)
+सदस्य | Member (n.m.)
+लोग | People (n. m.)
+व्यापारी | Business man/woman (n.m.)
+कार्यकर्ता | Worker (n.m.)
+गायिका | Female singer (n.f.)
+किसान | Farmer (n.m.)
+गृहिणी | House wife (n.f.)

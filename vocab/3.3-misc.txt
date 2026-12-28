@@ -1,0 +1,7 @@
+# Family reading: miscellaneous words and phrases
+# Format: Hindi | English meaning
+
+कुछ | Some (adj.)
+त्योहार | Festival (n.m.)
+सुख-दुःख की घड़ी | In the time of happiness and sorrow (phrase)
+साथ देना | To support (v.t.)

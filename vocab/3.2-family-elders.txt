@@ -1,0 +1,15 @@
+# Family: grandparents, aunts and uncles
+# Format: Hindi | English meaning
+
+दादा | Paternal Grand father (n.m.)
+दादी | Paternal Grand mother (n.f.)
+नाना | Maternal Grand father (n.m.)
+नानी | Maternal Grand mother (n.f.)
+चाचा | Father’s brother (n.m.)
+चाची | Father’s brother’s wife (n.f.)
+बुआ | Father’s sister (n.f.)
+फूफा | Father’s sister’s husband (n.m.)
+मामा | Mother’s brother (n.m.)
+मामी | Mother’s brother’s wife (n.f.)
+मौसी | Mother’s sister (n.f.)
+मौसा | Mother’s sister’s husband (n.m.)

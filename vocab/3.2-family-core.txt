@@ -1,0 +1,17 @@
+# Family: immediate family
+# Format: Hindi | English meaning
+
+परिवार | Family (n.m.)
+रिश्तेदार | Relative (n.m.)
+माँ / माता | Mother (n.f.)
+पिता | Father (n.m.)
+भाई | Brother (n.m.)
+भाभी | Brother's wife (n.f.)
+बहन / बहिन | Sister (n.f.)
+बहनोई | Sister’s husband (n.m.)
+पति | Husband (n.m.)
+पत्नी | Wife (n.f.)
+बेटा | Son (n.m.)
+बेटी | Daughter (n.f.)
+बहू | Daughter-in-law (n.f.)
+दामाद | Son-in-law (n.m.)

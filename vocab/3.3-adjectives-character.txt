@@ -1,0 +1,17 @@
+# Adjectives: character, wealth, and reputation
+# Format: Hindi | English meaning
+
+होशियार | Intelligent (adj.)
+तेज़ | Intelligent / Fast/ clever (adj.)
+चतुर | Clever (adj.)
+मूर्ख | Foolish (adj.)
+धनी / अमीर | Rich (adj.)
+निर्धन /गरीब | Poor (adj.)
+ईमानदार | Honest (adj.)
+बेईमान | Dishonest (adj.)
+मेहनती | Hard-working (adj.)
+आलसी | Lazy (adj.)
+सामाजिक | Social (adj.)
+प्रसिद्ध | Famous (adj.)
+मशहूर | Famous (adj.)
+बदनाम | Infamous (adj.)

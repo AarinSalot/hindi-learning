@@ -1,0 +1,16 @@
+# Adjectives: state, quality, and difficulty
+# Format: Hindi | English meaning
+
+सुखी | Happy (adj.)
+दुखी | Sad (adj.)
+स्वच्छ | Clean (adj.)
+साफ़ | Clean (adj.)
+शुद्ध | Pure (adj.)
+गन्दा | Dirty (adj.)
+कुशल | Skilled (adj.)
+अकुशल | Unskilled (adj.)
+सरल | Simple / Easy (adj.)
+मुश्किल | Difficult/ Hard (adj.)
+अच्छा | Good (adj.)
+बुरा | Bad (adj.)
+ख़राब | Bad (adj.)

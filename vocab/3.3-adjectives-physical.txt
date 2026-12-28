@@ -1,0 +1,18 @@
+# Adjectives: physical appearance, age, and marital status
+# Format: Hindi | English meaning
+
+छोटा | Small / Younger (adj.)
+बड़ा | Big / Older (adj.)
+प्यारा | Lovely (adj.)
+सुन्दर | Beautiful (adj.)
+ख़ूबसूरत | Beautiful (adj.)
+बदसूरत | Ugly (adj.)
+कुरूप | Ugly (adj.)
+लंबा | Tall (adj.)
+नाटा | Short (in height) (adj.)
+बूढ़ा /बूढ़ी | Old (For animate nouns) (adj.)
+पुराना / पुरानी | Old (For inanimate nouns) (adj.)
+मोटा | Fat/Big (adj.)
+पतला | Thin (adj.)
+कुँवारी / कुँवारा | Unmarried woman/man (adj.)
+शादीशुदा | Married (adj.)
